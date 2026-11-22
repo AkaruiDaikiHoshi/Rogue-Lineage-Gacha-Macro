@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.15")
+CheckForNewVersions("v1.16")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
@@ -60,7 +60,7 @@ global SettingDefaults := {"WebhookURL": ""
 global SettingEasterEggs := {"ErrorIgnore": false
 	, "DisconnectDetection": "Off"
 	, "ScrollAutoPop": "Off"
-	, "PlayerCountCutoff": 1
+	, "PlayerCountCutoff": 3
 	, "PlayerDetectionPath": "Stop"}
 
 LoadVariables(SettingDefaults, IniFile, IniFileSection)
@@ -793,13 +793,13 @@ CreateGui2() {
 	if (PlayerDetectionPath == "Stop") then
 		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vPlayerDetectionPathSaveInput x145 y67 w60, % "Off|Stop||Hop"
 	else
-		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vPlayerDetectionPathSaveInput x145 y67 w60, % "Off||Stop||Hop"
+		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vPlayerDetectionPathSaveInput x145 y67 w60, % "Off||Stop|Hop"
 	
 	Gui, %Gui2_Name%:Font, c%GuiMainColor% s10 norm, %GuiFont%
 	if (PlayerCountCutoff != "ERROR") then
 		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vPlayerCountCutoffSaveInput Number x130 y37 w40 h25, % PlayerCountCutoff
 	else
-		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vPlayerCountCutoffSaveInput Number x130 y37 w40 h25, 1
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vPlayerCountCutoffSaveInput Number x130 y37 w40 h25, % SettingEasterEggs["PlayerCountCutoff"]
 	
 	Gui, %Gui2_Name%:+AlwaysOnTop +ToolWindow -Caption
 	Gui, %Gui2_Name%:Show, % "NoActivate W" Gui_Width2 " H" Gui_Height2 " X" Gui_XPos2 " Y" Gui_YPos2, Easter Egg Gui
