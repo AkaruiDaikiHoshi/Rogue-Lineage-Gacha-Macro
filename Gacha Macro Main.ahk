@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.15")
+CheckForNewVersions("v1.16")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -92,8 +92,9 @@ global ScrollAutoPop := ScrollAutoPop == "On"
 if (PlayerCountCutoff == "ERROR") then
 	PlayerCountCutoff := 1
 
-if (PlayerDetectionPath != "Off") then
-	global PlayerDetectionStop := PlayerDetectionPath == "Stop"
+global PlayerDetectionStop := false
+if (PlayerDetectionPath != "Off" && PlayerDetectionPath != "ERROR") then
+	PlayerDetectionStop := PlayerDetectionPath == "Stop"
 
 if (!A_IsAdmin && InputBlock) then
 {
@@ -183,6 +184,10 @@ global ScreenshotFilePath := ""
 global PlayerCount := 0
 global PlayerNameColors := ["0xE9EAE9", "0xB6B8B5"]
 global PlayerNameDetectionVariation := 3
+global PlayerSearchDetectionSections := [0, A_ScreenHeight / 14.4, A_ScreenWidth / 2.57, A_ScreenHeight / 1.08 ; Left Section
+		, 0, A_ScreenHeight / 14.4, A_ScreenWidth / 1.14, A_ScreenHeight / 3.17 ; Top Section
+		, A_ScreenWidth / 1.63, A_ScreenHeight / 14.4, A_ScreenWidth / 1.14, A_ScreenHeight / 1.08 ; Right Section
+		, 0, A_ScreenHeight / 1.41, A_ScreenWidth / 1.14, A_ScreenHeight / 1.16] ; Bottom Section
 
 global ForceFieldColors := ["0xB9B496", "0x9FA16B", "0xC2C6A2", "0x50A787", "0xD3D8C8", "0xBBB699"]
 global ForceFieldCount := 0
@@ -225,11 +230,6 @@ global LowSilver := false
 global ScreenshotInterval_Miliseconds := ((ScreenshotInterval * 1000) * 60)
 global ScreenshotIntervalWaitOffset := 10 * 1000 ; makes it 10 seconds
 global LastScreenshot := 0
-
-global PlayerSearchDetectionSections := [0, A_ScreenHeight / 14.4, A_ScreenWidth / 2.57, A_ScreenHeight / 1.08 ; Left Section
-		, 0, A_ScreenHeight / 14.4, A_ScreenWidth / 1.14, A_ScreenHeight / 3.17 ; Top Section
-		, A_ScreenWidth / 1.63, A_ScreenHeight / 14.4, A_ScreenWidth / 1.14, A_ScreenHeight / 1.08 ; Right Section
-		, 0, A_ScreenHeight / 1.41, A_ScreenWidth / 1.14, A_ScreenHeight / 1.16] ; Bottom Section
 return
 
 
@@ -381,14 +381,12 @@ if (GachaGuyCount >= 1) then
 	sleep, 25
 	Loop, 3
 	{
-		SendInput, {left}
+		SendInput, {right}
 		sleep, 25
 	}
-	SendInput, {right}
-	sleep, 25
-	Loop, 3
+	Loop, 2
 	{
-		SendInput, {up}
+		SendInput, {left}
 		sleep, 25
 	}
 	SendInput, {enter down}
@@ -640,10 +638,7 @@ if (TimeGainedToolTip) then
 	ToolTip, % TimeGainedOutputText, % ToolTipCords[1], % ToolTipCords[2], 1
 }
 
-Loop, 3
-{
-	UiNavigation("", "Menu")
-}
+UiNavigation("", "Menu")
 
 if (SleepTimer) then
 {
