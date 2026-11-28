@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.16")
+CheckForNewVersions("v1.20.0")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
@@ -6,12 +6,11 @@ SetWorkingDir %A_ScriptDir%
 global IniFile := A_ScriptDir . "\Menu Gacha Macro Settings.ini"
 global IniFileSection := "Stored Variables"
 if !FileExist(IniFile) then
-{
 	FileAppend, , % IniFile
-}
 
 global MacroFolders := ["DisconnectScreenshots"
 	, "DiscordWebhook"
+	, "OtherScreenshots"
 	, "Screenshots"
 	, "ScrollScreenshots"
 	, "SilverScreenshots"]
@@ -623,18 +622,18 @@ CreateGui() {
 	Gui, %Gui1_Name%:Add, Edit, gUpdateSettings vWebhookURLSaveInput x610 y13 w270 h25, % WebhookURL
 	Gui, %Gui1_Name%:Add, Edit, gUpdateSettings vScreenshotWebhookURLSaveInput x685 y43 w195 h25, % ScreenshotWebhookURL
 	
-	if (WebhookURL != "ERROR" && WebhookURL != "" && WebhookName == "" or WebhookName == "ERROR") then
+	whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+	whr.Open("GET", WebhookURL, true)
+	whr.Send()
+	whr.WaitForResponse()
+	FullWBURLText := whr.ResponseText
+	WBNameStart := InStr(FullWBURLText, """name"":") + 8
+	WBNameEnd := InStr(FullWBURLText, """", false, WBNameStart)
+	WBName := SubStr(FullWBURLText, WBNameStart, WBNameEnd - WBNameStart)
+	if (WebhookURL != "ERROR" && WebhookURL != "" && WebhookName == "" or WebhookName == "ERROR" or WebhookName != WBName) then
 	{
-		whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
-		whr.Open("GET", WebhookURL, true)
-		whr.Send()
-		whr.WaitForResponse()
-		FullWBURLText := whr.ResponseText
-		WBNameStart := InStr(FullWBURLText, """name"":") + 8
-		WBNameEnd := InStr(FullWBURLText, """", false, WBNameStart)
-
-		WBName := SubStr(FullWBURLText, WBNameStart, WBNameEnd - WBNameStart)
 		Gui, %Gui1_Name%:Add, Edit, vWebhookNameSaveInput x555 y113 w150 h25, % WBName
+		IniWrite, % WBName, % IniFile, % IniFileSection, WebhookName
 	}
 	else
 		Gui, %Gui1_Name%:Add, Edit, vWebhookNameSaveInput x555 y113 w150 h25, % WebhookName
@@ -781,6 +780,7 @@ CreateGui2() {
 	Gui, %Gui2_Name%:Add, Text, x10 y10, Scroll Auto Pop
 	Gui, %Gui2_Name%:Add, Text, x10 y40, Player Count Cutoff
 	Gui, %Gui2_Name%:Add, Text, x10 y70, Player Detection Path
+	Gui, %Gui2_Name%:Add, Text, x10 y100, Disconnect Detection
 	
 	if (ScrollAutoPop == "On") then
 		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vScrollAutoPopSaveInput x110 y7 w40, % "Off|On||"
@@ -794,6 +794,12 @@ CreateGui2() {
 		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vPlayerDetectionPathSaveInput x145 y67 w60, % "Off|Stop||Hop"
 	else
 		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vPlayerDetectionPathSaveInput x145 y67 w60, % "Off||Stop|Hop"
+		
+	if (DisconnectDetection == "Off" or DisconnectDetection == "ERROR") then
+		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vDisconnectDetectionSaveInput x145 y97 w60, % "Off||On"
+	else
+	if (DisconnectDetection == "On") then
+		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vDisconnectDetectionSaveInput x145 y97 w60, % "Off|On||"
 	
 	Gui, %Gui2_Name%:Font, c%GuiMainColor% s10 norm, %GuiFont%
 	if (PlayerCountCutoff != "ERROR") then
@@ -863,7 +869,35 @@ CheckForNewVersions(FileVersion) {
 		GuiVersion := match1
 	
 	if (FileVersion != GuiVersion) then
-		Msgbox, % "This gui is outdated. I recommend downloading the updated ones on the GitHub."
+	{
+		SplitPath, % A_ScriptFullPath, MacroName
+		
+		if FileExist(A_ScriptDir . "\Download New Versions.ahk") then
+		{
+			MsgboxMessage := "This gui is outdated.`nWould you like to run the version downloader?"
+			Msgbox, 4, % MacroName, % MsgboxMessage
+			IfMsgBox, Yes
+			{
+				Run, % A_ScriptDir . "\Download New Versions.ahk"
+				ExitApp
+			}
+		}
+		else
+		{
+			MsgboxMessage := "This gui is outdated...`nIt seems you don't have the version downloader."
+			MsgboxMessage .= " Would you like to download it?"
+			Msgbox, 4, % MacroName, % MsgboxMessage
+			IfMsgBox, Yes
+			{
+				DownloadNewVersionsURL := "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/Download%20New%20Versions.ahk"
+				UrlDownloadToFile, % DownloadNewVersionsURL, % A_ScriptDir . "\Download New Versions.ahk"
+				if FileExist(A_ScriptDir . "\Download New Versions.ahk") then
+					Msgbox, Download successful.
+				else
+					Msgbox, Download failed, download from the GitHub repo instead.
+			}
+		}
+	}
 }
 
 
