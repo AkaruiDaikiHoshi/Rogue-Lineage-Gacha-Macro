@@ -70,6 +70,8 @@ if (!ScreenshotsDownloaded) then
 			else ; menu button
 				UrlDownloadToFile, % value, % A_ScriptDir . "\OtherScreenshots\" . FileName
 		}
+		
+		Msgbox, Downloaded all images. (Make sure they are there)
 	}
 }
 
