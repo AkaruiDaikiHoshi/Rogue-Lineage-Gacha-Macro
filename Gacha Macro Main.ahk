@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.20.0")
+CheckForNewVersions("v1.20")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
