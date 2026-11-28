@@ -25,12 +25,53 @@ for FolderIndex, FolderName in MacroFolders
 ScreenshotsDownloaded := false
 Loop, Files, % A_ScriptDir . "\*.png", FR
 {
-	if InStr(A_LoopFilePath, "menu") then
+	SplitPath, % A_LoopFilePath, ScreenShotFileName
+	if InStr(ScreenShotFileName, "menu") then
 		ScreenshotsDownloaded := true
 }
 
 if (!ScreenshotsDownloaded) then
-	Msgbox, I would recommend downloading the screenshots from the GitHub repo
+{
+	SplitPath, % A_ScriptFullPath, MacroName
+	
+	MsgboxMessage := "Would you like to download all the images for the macro?"
+	Msgbox, 4, % MacroName, % MsgboxMessage
+	IfMsgBox, Yes
+	{
+		ScreenshotURLs := ["https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/clickedreconnect_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/disconnected_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/error_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/failed_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/ok_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/reconnect_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/teleport_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/DisconnectScreenshots/teleportfailed_connect.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/OtherScreenshots/menubutton.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/ScrollScreenshots/hoppascroll.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/ScrollScreenshots/percscroll.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/ScrollScreenshots/snarvscroll.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/SilverScreenshots/0silver.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/SilverScreenshots/250silver.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/SilverScreenshots/500silver.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/SilverScreenshots/750silver.png"
+			, "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/SilverScreenshots/1000silver.png"]
+			
+		for index, value in ScreenshotURLs
+		{
+			FileName := SubStr(value, InStr(value, "/", false, 0) + 1)
+			if InStr(value, "connect") then
+				UrlDownloadToFile, % value, % A_ScriptDir . "\DisconnectScreenshots\" . FileName
+			else
+			if InStr(value, "scroll") then
+				UrlDownloadToFile, % value, % A_ScriptDir . "\ScrollScreenshots\" . FileName
+			else
+			if InStr(value, "silver") then
+				UrlDownloadToFile, % value, % A_ScriptDir . "\SilverScreenshots\" . FileName
+			else ; menu button
+				UrlDownloadToFile, % value, % A_ScriptDir . "\OtherScreenshots\" . FileName
+		}
+	}
+}
 
 global SettingDefaults := {"WebhookURL": ""
     , "ScreenshotWebhookURL": ""
@@ -622,15 +663,18 @@ CreateGui() {
 	Gui, %Gui1_Name%:Add, Edit, gUpdateSettings vWebhookURLSaveInput x610 y13 w270 h25, % WebhookURL
 	Gui, %Gui1_Name%:Add, Edit, gUpdateSettings vScreenshotWebhookURLSaveInput x685 y43 w195 h25, % ScreenshotWebhookURL
 	
-	whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
-	whr.Open("GET", WebhookURL, true)
-	whr.Send()
-	whr.WaitForResponse()
-	FullWBURLText := whr.ResponseText
-	WBNameStart := InStr(FullWBURLText, """name"":") + 8
-	WBNameEnd := InStr(FullWBURLText, """", false, WBNameStart)
-	WBName := SubStr(FullWBURLText, WBNameStart, WBNameEnd - WBNameStart)
-	if (WebhookURL != "ERROR" && WebhookURL != "" && WebhookName == "" or WebhookName == "ERROR" or WebhookName != WBName) then
+	if (WebhookURL != "" && WebhookURL != "ERROR") then
+	{
+		whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+		whr.Open("GET", WebhookURL, true)
+		whr.Send()
+		whr.WaitForResponse()
+		FullWBURLText := whr.ResponseText
+		WBNameStart := InStr(FullWBURLText, """name"":") + 8
+		WBNameEnd := InStr(FullWBURLText, """", false, WBNameStart)
+		WBName := SubStr(FullWBURLText, WBNameStart, WBNameEnd - WBNameStart)
+	}
+	if (WBName && WebhookURL != "ERROR" && WebhookURL != "" && WebhookName == "" or WBName && WebhookName == "ERROR" or WBName && WebhookName != WBName) then
 	{
 		Gui, %Gui1_Name%:Add, Edit, vWebhookNameSaveInput x555 y113 w150 h25, % WBName
 		IniWrite, % WBName, % IniFile, % IniFileSection, WebhookName
