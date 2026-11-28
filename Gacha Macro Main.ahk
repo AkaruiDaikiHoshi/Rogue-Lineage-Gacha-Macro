@@ -432,9 +432,14 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 
 if (GachaGuyCount >= 1) then
 {
-	PixelOffsetCords := [GGx - PixelOffset, GGy - PixelOffset
+	PixelOffsetCords := [GGx, GGy
+	, GGx - PixelOffset, GGy
+	, GGx - PixelOffset, GGy - PixelOffset
+	, GGx, GGy - PixelOffset
 	, GGx + PixelOffset, GGy - PixelOffset
+	, GGx + PixelOffset, GGy
 	, GGx + PixelOffset, GGy + PixelOffset
+	, GGx, GGy + PixelOffset
 	, GGx - PixelOffset, GGy + PixelOffset]
 	
 	; ^ x cords are odd, y cords are even
@@ -444,17 +449,16 @@ if (GachaGuyCount >= 1) then
 		if (Mod(index, 2) == 1) then ; odd number, x cord
 		{
 			MouseMove, % CordValue, % PixelOffsetCords[index + 1] ; gets the y cords
-			sleep, 25
+			sleep, 20
 			Loop, 5
 			{
 				SendInput, {click}
-				sleep, 25
+				sleep, 16
+				SendInput, {click}
 			}
 		}
 		else
-		{
 			continue ; even number, y cord
-		}
 	}
 	
 	sleep, 3000 ; Delay to let the captcha pop up
