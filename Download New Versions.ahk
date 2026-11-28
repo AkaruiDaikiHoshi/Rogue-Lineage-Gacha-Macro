@@ -1,4 +1,6 @@
-﻿TempDir := A_ScriptDir . "\TemporaryFolder"
+sleep, 1000 ; delay
+
+TempDir := A_ScriptDir . "\TemporaryFolder"
 MacroURL := "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/Gacha%20Macro%20Main.ahk"
 GuiURL := "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/Gacha%20Macro%20Gui.ahk"
 
