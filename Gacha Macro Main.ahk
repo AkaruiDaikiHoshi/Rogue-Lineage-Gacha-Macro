@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.16")
+CheckForNewVersions("v1.20.0")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -69,6 +69,7 @@ global InputBlock := InputBlock == "On"
 global TimeGainedToolTip := TimeGainedToolTip == "On"
 global ForceFieldWaitDetection := ForceFieldWaitDetection == "On"
 global HasSilverCutoff := SilverCutoff != "None"
+global HasRealWebhook := CheckRealWebhook(WebhookURL)
 global HasSnarvCutoff := SnarvCutoff == "On"
 global HasHoppaCutoff := HoppaCutoff == "On"
 global HasPercCutoff := PercCutoff == "On"
@@ -105,20 +106,28 @@ if (!A_IsAdmin && InputBlock) then
 
 if (DisconnectDetection) then ; gets file paths for disconnect screenshots
 {
-	global DisconnectSSC := 0 ; sdisconnect screenshot count
+	global DisconnectSSC := 0 ; disconnect screenshot count
 	global DisconnectScreenshots := []
-	Loop, Files, % A_ScriptDir . "\*.png", FR
+	global OkButtonFilePath := ""
+	global ReconnectButtonFilePath := ""
+	
+	Loop, Files, % A_ScriptDir . "\DisconnectScreenshots\*.png", FR
 	{
 		SplitPath, A_LoopFilePath, name, dir, ext, name_no_ext, drive
 		if InStr(name_no_ext, "connect") then
 		{
-			DisconnectSSC := DisconnectSSC + 1
+			;DisconnectSSC := DisconnectSSC + 1
+			
+			if InStr(name_no_ext, "ok") then
+				OkButtonFilePath := A_LoopFileFullPath
+			else
+			if (InStr(name_no_ext, "reconnect") && !InStr(name_no_ext, "clicked")) then
+				ReconnectButtonFilePath := A_LoopFileFullPath
+			
 			DisconnectScreenshots.Push(A_LoopFilePath) ; puts file path in array
 		}
 		else
-		{
 			continue
-		}
 	}
 }
 
@@ -126,6 +135,7 @@ if (HasSilverCutoff) then ; gets file paths for silver screenshots
 {
 	global SilverSSC := 0 ; silver screenshot count
 	global SilverScreenshots := []
+	
 	Loop, Files, % A_ScriptDir . "\*.png", FR
 	{
 		SplitPath, A_LoopFilePath, name, dir, ext, name_no_ext, drive
@@ -135,9 +145,7 @@ if (HasSilverCutoff) then ; gets file paths for silver screenshots
 			SilverScreenshots.Push(A_LoopFilePath) ; puts file path in array
 		}
 		else
-		{
 			continue
-		}
 	}
 }
 
@@ -154,9 +162,7 @@ Loop, Files, % A_ScriptDir . "\*.png", FR
 		ScrollNames.Push(StrSplit(name_no_ext, "scroll")[1])
 	}
 	else
-	{
 		continue
-	}
 }
 
 for ScrollIndex, ScrollName in ScrollNames
@@ -164,15 +170,32 @@ for ScrollIndex, ScrollName in ScrollNames
 	%ScrollName%Found := false
 }
 
-global MenuButtonFilePath := A_ScriptDir . "\OtherScreenshots\menubutton.png"
-global MenuButtonDetectionVariation := 6
+MenuButtonFilePath := A_ScriptDir . "\OtherScreenshots\menubutton.png"
+Loop, Files, % A_ScriptDir . "\*.png", FR
+{
+	SplitPath, A_LoopFilePath, name, dir, ext, name_no_ext, drive
+	if !FileExist(MenuButtonFilePath) then
+	{
+		if InStr(name_no_ext, "menu") then
+			MenuButtonFilePath := A_LoopFilePath
+		else
+			continue
+	}
+}
+global MenuDetectionVariation := 20
 global MenuDetectionStartTime := 0
+
+global GlobalDisconnectDetectionVariation := 40
+global OkDetectionVariation := 40
+global ReconnectDetectionVariation := 40
 
 global WebhookMessage := ""
 
 global MacroIndex := 0 ; how many times it has looped
 global MacroForceStop := false
+global RobloxID := 0
 
+global DelayBetweenMenuSpawn := 10 ; 10 seconds
 global SleepTimer_Miliseconds := SleepTimer * 1000
 global MenuButtonShowTime := 6
 global MenuButtonShowTime_Miliseconds := MenuButtonShowTime * 1000
@@ -198,20 +221,20 @@ global ForceFieldCheckDuration_2_Miliseconds := ForceFieldWaitCheckDetection * 1
 global ForceFieldDetection_TopLeftCorner := [A_ScreenWidth // 2.74, A_ScreenHeight // 2.88]
 global ForceFieldDetection_BottomRightCorner := [A_ScreenWidth // 1.59, A_ScreenHeight // 1.32]
 global ForceFieldDetectionVariation_1 := 20
-global ForceFieldDetectionVariation_2 := 15
+global ForceFieldDetectionVariation_2 := 3
 global FirstForceFieldDetected := false
 global ForceFieldSecondsLeft := 0
 global ForceFieldMilisecondsLeft := 0
 
-global GachaGuyColors := ["0xF5A0B7", "0xF6A3B8", "0xF5A2B6", "0x88444E", "0x7C0AAD", "0xF9DDC8", "0xBFBEA1"] ; , "0xFFDFC4"]
-global GachaGuyColors := ["0xF5A0B7"]
+global GachaGuyColors := ["0xF5A0B7", "0x875445"
+		, "0xF4D8BE", "0xC6B78F"]
 global GGDO := GachaGuyDetectionOffset ; shorter name
 global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, A_ScreenWidth / 2.23, A_ScreenHeight - GGDO ; Left Section
 		, 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight / 2.25 ; Top Section
 		, A_ScreenWidth / 1.82, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
 		, 0 + GGDO, A_ScreenHeight / 1.54, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
 global GachaGuyCount := 0
-global GachaGuyDetectionVariation := 25
+global GachaGuyDetectionVariation := 3 ; 25
 global GachaGuySpinStop := false
 global GGx := 0 ; gacha guy found x
 global GGy := 0 ; gacha guy found y
@@ -230,19 +253,31 @@ global LowSilver := false
 global ScreenshotInterval_Miliseconds := ((ScreenshotInterval * 1000) * 60)
 global ScreenshotIntervalWaitOffset := 10 * 1000 ; makes it 10 seconds
 global LastScreenshot := 0
+global LastScrollScreenshot := 0
 return
 
 
 StartGachaMacro:
+SendWebhook("MACRO STARTED")
 WinGet, RobloxID, ID, A
 MacroStartTime := A_TickCount ; sleep timer, etc
 LastScreenshot := A_TickCount ; so screenshotinterval doesnt happen on first macroindex
+GoSub, GachaMacro
+SetTimer, GachaMacro, % 1 * 1000
+return
 
-Loop
-{
 
+StopGachaMacro:
+SetTimer, GachaMacro, Off
+SendWebhook("MACRO ENDED")
+reload
+return
+
+
+GachaMacro:
 if (MacroForceStop) then
 {
+	SetTimer, GachaMacro, Off
 	WebhookMessage := "MACRO STOPPED"
 	SendWebhook(WebhookMessage, true)
 	return
@@ -283,7 +318,7 @@ for index, ForceFieldColorID in ForceFieldColors
 if (FirstForceFieldDetected) then
 {
 	ForceFieldDetectionStartTime_1 := A_TickCount
-	while ((A_TickCount - ForceFieldDetectionStartTime_1) < ForceFieldCheckDuration_Miliseconds && ForceFieldCount <= ForceFieldCutoff)
+	while ((A_TickCount - ForceFieldDetectionStartTime_1) < ForceFieldCheckDuration_Miliseconds && ForceFieldCount < ForceFieldCutoff)
 	{
 		for index, ForceFieldColorID in ForceFieldColors
 		{
@@ -304,11 +339,14 @@ if (ForceFieldCount < ForceFieldCutoff) then ; NO FF
 	WebhookMessage .= "`nMACRO INDEX: " MacroIndex
 	WebhookMessage .= "``````INFORMATION:`nAfter Unmenuing`nDid not detect force field at first (Duration)`nOr`nDid not capture enough force field pixels (Cutoff)``````"
 	SendWebhook(WebhookMessage)
-	return
+	
+	sleep, % DelayBetweenMenuSpawn * 1000
+	SetTimer, GachaMacro, Off
+	SetTimer, GachaMacro, % 1 * 1000
 }
 
 GachaGuyDetectionStartTime := A_TickCount
-while ((A_TickCount - GachaGuyDetectionStartTime) < (ForceFieldCheckDuration_Miliseconds * 2) && GachaGuyCount < 1)
+while ((A_TickCount - GachaGuyDetectionStartTime) < (ForceFieldCheckDuration_Miliseconds * 2) && GachaGuyCount <= 0)
 {
 	for GGi, GachaGuyColorID in GachaGuyColors
 	{
@@ -442,7 +480,10 @@ else ; NO GACHA GUY
 	NoGachaGuyIndex.Push(MacroIndex)
 	WebhookMessage := "NO GACHA GUY`nNO GACHA GUY COUNT: " NoGachaGuyIndex.MaxIndex()
 	WebhookMessage .= "`nMACRO INDEX: " MacroIndex
+	WebhookMessage .= "`n``````INFORMATION:`n"
+	WebhookMessage .= "Did not detect gacha guy (Duration)`nOr`nDid not capture enough gacha guy pixels (Cutoff)``````"
 	SendWebhook(WebhookMessage)
+	
 	if (NoGachaGuyIndex.MaxIndex() >= 3) then ; didnt detect gacha guy 3+ times
 	{
 		if (NoGachaGuyIndex[NoGachaGuyIndex.MaxIndex()] - NoGachaGuyIndex[NoGachaGuyIndex.MaxIndex() - 2] == 2) then
@@ -452,9 +493,12 @@ else ; NO GACHA GUY
 			
 			MacroForceStop := true
 			
+			sleep, 500
+			
 			WebhookMessage := "NO GACHA GUY 3 TIMES IN A ROW"
 			WebhookMessage .= "`nMOST LIKELY HAVE DIED"
 			SendWebhook(WebhookMessage, true)
+			return
 		}
 		NoGachaGuyIndex := []
 	}
@@ -465,6 +509,9 @@ sleep, 1000 ; let inv open
 
 for SLindex, SLFilePath in ScrollScreenshots
 {
+	if !FileExist(SLFilePath) then
+		continue
+	
 	ImageSearch, SLx, SLy, % ScrollDetection_TopLeftCorner[1], % ScrollDetection_TopLeftCorner[2], % ScrollDetection_BottomRightCorner[1], % ScrollDetection_BottomRightCorner[2], % "*" ScrollDetectionVariation " " SLFilePath
 	if (ErrorLevel = 0) then
 	{
@@ -477,6 +524,10 @@ for SLindex, SLFilePath in ScrollScreenshots
 					StringUpper, UpperCaseScrollName, ScrollName
 					ScreenshotScrollFilePath := A_ScriptDir . "\Screenshots" . "\Index" . MacroIndex . "Scroll" . UpperCaseScrollName . "Screenshot.png"
 					TakeScreenshot(ScreenshotScrollFilePath)
+					LastScrollScreenshot := A_TickCount
+					while (!FileExist(ScreenshotIntervalFilePath) && (A_TickCount - LastScrollScreenshot) <= 1 * 1000)
+						sleep, 100
+					
 					SendWebhook("ROLLED: " UpperCaseScrollName, true, ScreenshotScrollFilePath)
 				}
 				%ScrollName%Found := true
@@ -519,15 +570,16 @@ for SLindex, SLFilePath in ScrollScreenshots
 		}
 	}
 	else
-	{
 		continue
-	}
 }
 
 if !(LowSilver) then
 {
 	for SRindex, SRFilePath in SilverScreenshots
 	{
+		if !FileExist(SRFilePath) then
+			continue
+		
 		ImageSearch, SRx, SRy, % SilverDetection_TopLeftCorner[1], % SilverDetection_TopLeftCorner[2], % SilverDetection_BottomRightCorner[1], % SilverDetection_BottomRightCorner[2], % "*" SilverDetectionVariation " " SRFilePath
 		if (ErrorLevel = 0) then
 		{
@@ -537,9 +589,7 @@ if !(LowSilver) then
 			break
 		}
 		else
-		{
 			continue
-		}
 	}
 }
 
@@ -553,23 +603,25 @@ if (TimeGainedToolTip && PlayerDetectionPath != "Stop" && PlayerDetectionPath !=
 	ToolTip, % TimeGainedOutputText, % ToolTipCords[1], % ToolTipCords[2], 1
 }
 
-if ((MacroStartTime - ScreenshotInterval_Miliseconds) >= 0) then
+if ((A_TickCount - LastScreenshot) >= ScreenshotInterval_Miliseconds) then
 {
-	if ((A_TickCount - LastScreenshot) >= ScreenshotInterval_Miliseconds) then
-	{
-		; ^ if the time between current and last screenshot is more than
-		; whatever screenshotinterval is
-		
-		; Minimizing delay (well at least it should)
-		ForceFieldMilisecondsLeft := (ForceFieldWaitTime_Miliseconds - (A_TickCount - ForceFieldStartTime_1))
-		if (((A_TickCount - LastScreenshot) + (ForceFieldMilisecondsLeft)) > ScreenshotInterval_Miliseconds - ScreenshotIntervalWaitOffset) then
-			sleep, % ScreenshotInterval_Miliseconds - (A_TickCount - LastScreenshot) + ScreenshotIntervalWaitOffset
-		
-		LastScreenshot := A_TickCount
-		ScreenshotIntervalFilePath := A_ScriptDir . "\Screenshots" . "\Index" . MacroIndex . "Screenshot.png"
-		TakeScreenshot(ScreenshotIntervalFilePath)
-		SendWebhook("MACRO INDEX: " MacroIndex, false, ScreenshotFilePath)
-	}
+	; ^ if the time between current and last screenshot is more than
+	; whatever screenshotinterval is
+	
+	; Minimizing delay (well at least it should)
+	/*
+	ForceFieldMilisecondsLeft := (ForceFieldWaitTime_Miliseconds - (A_TickCount - ForceFieldStartTime_1))
+	if (((A_TickCount - LastScreenshot) + (ForceFieldMilisecondsLeft)) > ScreenshotInterval_Miliseconds - ScreenshotIntervalWaitOffset) then
+		sleep, % ScreenshotInterval_Miliseconds - (A_TickCount - LastScreenshot) + ScreenshotIntervalWaitOffset
+	*/
+	
+	LastScreenshot := A_TickCount
+	ScreenshotIntervalFilePath := A_ScriptDir . "\Screenshots" . "\Index" . MacroIndex . "Screenshot.png"
+	TakeScreenshot(ScreenshotIntervalFilePath)
+	while (!FileExist(ScreenshotIntervalFilePath) && (A_TickCount - LastScreenshot) <= 1 * 1000)
+		sleep, 100
+	
+	SendWebhook("MACRO INDEX: " MacroIndex, false, ScreenshotIntervalFilePath)
 }
 
 if (InputBlock) then
@@ -599,6 +651,7 @@ while ((A_TickCount - ForceFieldStartTime_1) < (ForceFieldWaitTime_Miliseconds))
 		
 		if (Temp_ForceFieldWaitCount && Temp_ForceFieldWaitCount < ForceFieldCutoff) then ; NO FF
 		{
+			MacroForceStop := true
 			UiNavigation("", "Menu")
 			
 			WebhookMessage := "NO FORCE FIELD`nFORCE FIELD COUNT: " Temp_ForceFieldWaitCount
@@ -606,11 +659,20 @@ while ((A_TickCount - ForceFieldStartTime_1) < (ForceFieldWaitTime_Miliseconds))
 			WebhookMessage .= "``````INFORMATION:`nDuring Force Field Wait`nDid not detect force field at first (Duration)`nOr`nDid not capture enough force field pixels (Cutoff)``````"
 			SendWebhook(WebhookMessage)
 			
-			return ; make macro stop
+			sleep, % DelayBetweenMenuSpawn * 1000
+			SetTimer, GachaMacro, Off
+			SetTimer, GachaMacro, % 1 * 1000
+			break
 		}
 	}
 	
-	if (PlayerDetectionPath != "ERROR" && PlayerDetectionPath != "") then
+	if (DisconnectDetection) then
+	{
+		if (DisconnectSearch()) then
+			break
+	}
+	
+	if (PlayerDetectionPath != "ERROR" && PlayerDetectionPath != "" && PlayerDetectionPath != "Off") then
 	{
 		if (PlayerSearch()) then
 			break
@@ -649,14 +711,8 @@ if (SleepTimer) then
 	}
 }
 
-sleep, % 10 * 1000 ; delay so the play button can show up again.
+sleep, % DelayBetweenMenuSpawn * 1000 ; delay so the play button can show up again.
 ResetVariables()
-}
-return
-
-
-StopGachaMacro:
-reload
 return
 
 
@@ -726,14 +782,14 @@ UiNavigation(Direction := "", IsMenu := "") {
 	sleep, 25
 	SendInput, \
 	
-	if (Direction == "" && IsMenu != "") then
+	if (FileExist(MenuButtonFilePath) && Direction == "" && IsMenu != "") then
 	{
 		sleep, % 1 * 1000
 		MenuDetectionStartTime := A_TickCount
 		InMenu := false
-		while (!InMenu && (A_TickCount - MenuDetectionStartTime) <= 1 * 1000) ; 1 second cutoff
+		while (!InMenu && (A_TickCount - MenuDetectionStartTime) <= 2 * 1000) ; 2 second cutoff
 		{
-			ImageSearch, FoundX, FoundY, % A_ScreenWidth / 2, 0, % A_ScreenWidth, % A_ScreenHeight / 2, % "*" MenuButtonDetectionVariation " " MenuButtonFilePath
+			ImageSearch, FoundX, FoundY, % A_ScreenWidth / 2, 0, % A_ScreenWidth, % A_ScreenHeight / 2, % "*" MenuDetectionVariation " " MenuButtonFilePath
 			if (ErrorLevel == 0) then
 			{
 				SendInput, \
@@ -785,12 +841,14 @@ PlayerSearch() {
 	if (PlayerCount >= PlayerCountCutoff) then
 	{
 		;UiNavigation("", "Menu")
-		if (PlayerDetectionStop) then
+		if (PlayerDetectionPath == "Stop") then
 		{
 			MacroForceStop := true
 			SendWebhook("DETECTED PLAYER`nDETECTION PATH: " PlayerDetectionPath "`nPLAYER CORDS: " Plx ", " Ply)
+			SetTimer, GachaMacro, Off
 		}
 		else
+		if (PlayerDetectionPath == "Hop") then
 		{
 			SendWebhook("DETECTED PLAYER`nDETECTION PATH: " PlayerDetectionPath "`nPLAYER CORDS: " Plx ", " Ply, true)
 		
@@ -833,10 +891,53 @@ PlayerSearch() {
 			SendInput, {enter}
 			sleep, 25
 			SendInput, \
-			sleep, % 3 * 1000
+			sleep, % 15 * 1000
+			
+			SetTimer, GachaMacro, Off
+			SetTimer, GachaMacro, % 1 * 1000
 		}
 		
 		return true
+	}
+}
+
+
+DisconnectSearch() {
+	global
+	
+	for DCi, DCFP in DisconnectScreenshots
+	{
+		if FileExist(DCFP) then
+		{
+			ImageSearch, Dx, Dy, 0, 0, % A_ScreenWidth, % A_ScreenHeight, % "*" GlobalDisconnectDetectionVariation " " DCFP
+			if (ErrorLevel == 0) then
+			{
+				SendWebhook("DISCONNECTED")
+				sleep, 500
+				ImageSearch, Rx, Ry, 0, 0, % A_ScreenWidth, % A_ScreenHeight, % "*" ReconnectDetectionVariation " " ReconnectButtonFilePath
+				if (ErrorLevel == 0) then
+				{
+					MouseMove, % Rx, % Ry
+					sleep, 25
+					SendInput, {click}
+					SendWebhook("DISCONNECTED``````INFORMATION:`nMost likely account disconnected by bad connection.``````TRYING TO REJOIN")
+					sleep, % 30 * 1000
+					SetTimer, GachaMacro, Off
+					SetTimer, GachaMacro, % 1 * 1000
+					return true
+				}
+				else
+				if (ErrorLevel == 1) then
+				{
+					ImageSearch, Ox, Oy, 0, 0, % A_ScreenWidth, % A_ScreenHeight, % "*" OkDetectionVariation " " OkButtonFilePath
+					if (ErrorLevel == 0) then
+						SendWebhook("DISCONNECTED``````INFORMATION:`nMost likely account disconnected by same account launch.``````", true)
+				}
+				
+				SetTimer, GachaMacro, Off
+				return true
+			}
+		}
 	}
 }
 
@@ -846,19 +947,32 @@ TakeScreenshot(SSFilePath) {
 	global
 	
 	SplitPath, SSFilePath, , Screenshot_dir
+
+	Clipboard := "Taking Screenshot..."
 	
 	SendInput, {alt down}
-	sleep, 250
+	sleep, 25
 	SendInput, {PrintScreen}
-	sleep, 250
+	sleep, 25
 	SendInput, {alt up}
+	ClipboardTime := A_TickCount
+	while (Clipboard == "Taking Screenshot..." && (A_TickCount - ClipboardTime) <= 1 * 1000)
+		sleep, 100
+	
 	if FileExist(Screenshot_dir) then
 		RunWait, PowerShell -Command "Add-Type -AssemblyName System.Windows.Forms; $clipboard = [Windows.Forms.Clipboard]::GetImage(); $clipboard.Save('%SSFilePath%')",, Hide
+	
+	; ^ this just makes it so that the screenshot
+	; (which is on clipboard) goes to "SSFilePath"
+	; that is all.
 }
 
 
 SendWebhook(Message := "", Ping := false, ImagePath := "") {
 	global
+	
+	if (!HasRealWebhook) then
+		return "No Real Webhook"
 	
 	if (WebhookURL != "") then
 	{
@@ -877,12 +991,12 @@ SendWebhook(Message := "", Ping := false, ImagePath := "") {
 		FileAppend, %Message%, %TempMessageSendFile%
 		
 		Webhook := WebhookURL
-		if (ImagePath != "" && ScreenshotWebhookURL != "") then
+		if (ImagePath != "" && FileExist(ImagePath) && ScreenshotWebhookURL != "") then
 			Webhook := ScreenshotWebhookURL
 		
 		Command := "curl -s -X POST """ Webhook """"
 		Command .= " -F ""content=<" TempMessageSendFile """"
-		if (ImagePath != "") then
+		if (ImagePath != "" && FileExist(ImagePath)) then
 			Command .= " -F ""files[0]=@" ImagePath """"
 		Command .= " -o """ TempLogFile """"
 		
@@ -938,6 +1052,21 @@ SetUiNavi() {
 }
 
 
+CheckRealWebhook(webhookurl) {
+	whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+	whr.Open("GET", webhookurl, true)
+	whr.Send()
+	whr.WaitForResponse()
+
+	FullWBURLText := whr.ResponseText
+
+	if (RegExMatch(FullWBURLText, """code"":\s*(\d+)", WBCode))
+		return false ; makes it false so HASRealWebhook becomes false because you only get the code when its deleted
+	else
+		return true
+}
+
+
 CheckForNewVersions(FileVersion) {
 	MacroVersionsLink := "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/Gacha%20Macro%20Version.txt"
 	whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
@@ -953,7 +1082,35 @@ CheckForNewVersions(FileVersion) {
 		GuiVersion := match1
 	
 	if (FileVersion != MacroVersion) then
-		Msgbox, % "This macro is outdated. I recommend downloading the updated ones on the GitHub."
+	{
+		SplitPath, % A_ScriptFullPath, MacroName
+		
+		if FileExist(A_ScriptDir . "\Download New Versions.ahk") then
+		{
+			MsgboxMessage := "This macro is outdated.`nWould you like to run the version downloader?"
+			Msgbox, 4, % MacroName, % MsgboxMessage
+			IfMsgBox, Yes
+			{
+				Run, % A_ScriptDir . "\Download New Versions.ahk"
+				ExitApp
+			}
+		}
+		else
+		{
+			MsgboxMessage := "This macro is outdated...`nIt seems you don't have the version downloader."
+			MsgboxMessage .= " Would you like to download it?"
+			Msgbox, 4, % MacroName, % MsgboxMessage
+			IfMsgBox, Yes
+			{
+				DownloadNewVersionsURL := "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/Download%20New%20Versions.ahk"
+				UrlDownloadToFile, % DownloadNewVersionsURL, % A_ScriptDir . "\Download New Versions.ahk"
+				if FileExist(A_ScriptDir . "\Download New Versions.ahk") then
+					Msgbox, Download successful.
+				else
+					Msgbox, Download failed, download from the GitHub repo instead.
+			}
+		}
+	}
 }
 
 
