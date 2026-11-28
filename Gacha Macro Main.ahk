@@ -228,6 +228,9 @@ global ForceFieldMilisecondsLeft := 0
 
 global GachaGuyColors := ["0xF5A0B7", "0x875445"
 		, "0xF4D8BE", "0xC6B78F"]
+global GCGachaGuyColors := ["0xFEAEFF", "0xFFC5FF" ; ; GC meaning glowing chair
+		, "0x940DFF", "0x746BB6"
+		, "0x9967C1", "0x6D3B6B"]
 global GGDO := GachaGuyDetectionOffset ; shorter name
 global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, A_ScreenWidth / 2.23, A_ScreenHeight - GGDO ; Left Section
 		, 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight / 2.25 ; Top Section
@@ -235,10 +238,14 @@ global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, A_ScreenWidth / 2.23, A
 		, 0 + GGDO, A_ScreenHeight / 1.54, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
 global GachaGuyCount := 0
 global GachaGuyDetectionVariation := 3 ; 25
+global GCGachaGuyDetectionVariation := 6 ; GC meaning glowing chair
+global GachaGuyCheckDuration := 10
+global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
 global GachaGuySpinStop := false
 global GGx := 0 ; gacha guy found x
 global GGy := 0 ; gacha guy found y
 global GachaGuyErrorLevel := 1
+global GCGachaGuyErrorLevel := 1 ; ; GC meaning glowing chair
 global NoGachaGuyIndex := [] ; if no detect then it will go here and put the MacroIndex
 
 global ScrollDetection_TopLeftCorner := [A_ScreenWidth // 4.09, A_ScreenHeight // 2.41]
@@ -346,7 +353,7 @@ if (ForceFieldCount < ForceFieldCutoff) then ; NO FF
 }
 
 GachaGuyDetectionStartTime := A_TickCount
-while ((A_TickCount - GachaGuyDetectionStartTime) < (ForceFieldCheckDuration_Miliseconds * 2) && GachaGuyCount <= 0)
+while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Miliseconds) && GachaGuyCount <= 0)
 {
 	for GGi, GachaGuyColorID in GachaGuyColors
 	{
@@ -378,6 +385,43 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (ForceFieldCheckDuration_Mil
 		}
 		else
 		if (GachaGuyErrorLevel = 0) then
+		{
+			GachaGuyCount++
+			GachaGuySpinStop := true
+			break
+		}
+	}
+	
+	for GGi, GCGachaGuyColorID in GCGachaGuyColors
+	{
+		for GSi, Cords in GachaGuyDetectionSections
+		{
+			; its 4 cords for every section
+			; theres 4 sections
+			; it goes: 1, 5, 9, 13
+			Cords := GachaGuyDetectionSections ; makes it so that the pixel search doesnt go too far
+			if (GSi == 1 or GSi == 5 or GSi == 9 or GSi == 13) then
+			{
+				PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GCGachaGuyColorID, % GCGachaGuyDetectionVariation, Fast
+				if (ErrorLevel == 0) then
+				{
+					GCGachaGuyErrorLevel := ErrorLevel
+					break
+				}
+			}
+		}
+		
+		if (GCGachaGuyErrorLevel = 1) then
+		{
+			if (!GachaGuySpinStop) then
+			{
+				sleep, 500
+				SendInput, {,}
+				sleep, 500
+			}
+		}
+		else
+		if (GCGachaGuyErrorLevel = 0) then
 		{
 			GachaGuyCount++
 			GachaGuySpinStop := true
@@ -452,6 +496,21 @@ if (GachaGuyCount >= 1) then
 	SendInput, \
 		
 	sleep, 6000
+	
+	SendInput, \
+	sleep, 25
+	Loop, 3
+	{
+		SendInput, {left}
+		sleep, 25
+	}
+	SendInput, {enter down}
+	sleep, 25
+	SendInput, {enter up}
+	sleep, 25
+	SendInput, \
+	
+	sleep, 250
 	
 	SendInput, \
 	sleep, 25
@@ -1117,13 +1176,11 @@ CheckForNewVersions(FileVersion) {
 #If
 
 
-/*
 $f5::
 MouseGetPos, MouseX, MouseY,
 PixelGetColor, Color, % MouseX, % MouseY
 Msgbox % Color
 return
-*/
 
 
 *$f7::
