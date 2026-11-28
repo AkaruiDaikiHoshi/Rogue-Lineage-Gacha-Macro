@@ -647,7 +647,7 @@ CreateGui() {
 	Gui, %Gui1_Name%:Font, c%GuiTextColor% s10 norm, %GuiFont%
 	
 	Draw_Outline(Gui1_Name, Gui1_Width - 1, 0, Gui2_Width, Gui2_Height, GuiTextColor, 2)
-	Draw_Line(Gui1_Name, Gui1_Width - 1, 75, Gui2_Width, 2, GuiTextColor)
+	Draw_Line(Gui1_Name, Gui1_Width, 75, Gui2_Width, 2, GuiTextColor)
 	
 	Gui, %Gui1_Name%:Add, Text, x510 y15 w250 h25, Webhook URL
 	Gui, %Gui1_Name%:Add, Text, x510 y45 w250 h25, Screenshot Webhook URL
