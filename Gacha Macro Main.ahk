@@ -64,6 +64,7 @@ IniRead, DisconnectDetection, % IniFile, % IniFileSection, DisconnectDetection
 IniRead, ScrollAutoPop, % IniFile, % IniFileSection, ScrollAutoPop
 IniRead, PlayerCountCutoff, % IniFile, % IniFileSection, PlayerCountCutoff
 IniRead, PlayerDetectionPath, % IniFile, % IniFileSection, PlayerDetectionPath
+IniRead, UiNaviKey, % IniFile, % IniFileSection, UiNaviKey
 
 global InputBlock := InputBlock == "On"
 global TimeGainedToolTip := TimeGainedToolTip == "On"
@@ -192,7 +193,6 @@ global WebhookMessage := ""
 global MacroIndex := 0 ; how many times it has looped
 global MacroForceStop := false
 global RobloxID := 0
-global UiNaviKeybind := "\" ; change this if needed
 
 global DelayBetweenMenuSpawn := 10 ; 10 seconds
 global SleepTimer_Miliseconds := SleepTimer * 1000
@@ -488,7 +488,7 @@ if (GachaGuyCount >= 1) then
 	
 	sleep, 3000 ; Delay to let the captcha pop up
 	
-	SendInput, % UiNaviKeybind ; captcha
+	SendInput, % UiNaviKey ; captcha
 	sleep, 25
 	Loop, 3
 	{
@@ -504,12 +504,12 @@ if (GachaGuyCount >= 1) then
 	sleep, 25
 	SendInput, {enter up}
 	sleep, 25
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	
 	sleep, 2000
 	
 	;UiNavigation("") ; first dialogue
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	sleep, 25
 	Loop, 3
 	{
@@ -522,11 +522,11 @@ if (GachaGuyCount >= 1) then
 	sleep, 25
 	SendInput, {enter up}
 	sleep, 25
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 		
 	sleep, 6000
 	
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	sleep, 25
 	Loop, 3
 	{
@@ -537,11 +537,11 @@ if (GachaGuyCount >= 1) then
 	sleep, 25
 	SendInput, {enter up}
 	sleep, 25
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	
 	sleep, 250
 	
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	sleep, 25
 	Loop, 3
 	{
@@ -554,7 +554,7 @@ if (GachaGuyCount >= 1) then
 	sleep, 25
 	SendInput, {enter up}
 	sleep, 25
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	;UiNavigation("down") last dialogue
 	
 	; ^ the downs are because of the menu button.
@@ -854,7 +854,7 @@ ResetVariables() {
 UiNavigation(Direction := "", IsMenu := "") {
 	global
 	
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	sleep, 25
 	if (Direction != "") then
 	{
@@ -863,7 +863,7 @@ UiNavigation(Direction := "", IsMenu := "") {
 	}
 	SendInput, {enter}
 	sleep, 25
-	SendInput, % UiNaviKeybind
+	SendInput, % UiNaviKey
 	
 	if (FileExist(MenuButtonFilePath) && Direction == "" && IsMenu != "") then
 	{
@@ -936,7 +936,7 @@ PlayerSearch() {
 			SendWebhook("DETECTED PLAYER`nDETECTION PATH: " PlayerDetectionPath "`nPLAYER CORDS: " Plx ", " Ply, true)
 		
 			sleep, % 8 * 1000
-			SendInput, % UiNaviKeybind
+			SendInput, % UiNaviKey
 			sleep, 25
 			SendInput, {down}
 			sleep, 25
@@ -944,11 +944,11 @@ PlayerSearch() {
 			sleep, 25
 			SendInput, {enter}
 			sleep, 25
-			SendInput, % UiNaviKeybind
+			SendInput, % UiNaviKey
 			
 			sleep, 25
 			
-			SendInput, % UiNaviKeybind
+			SendInput, % UiNaviKey
 			sleep, 25
 			SendInput, {right}
 			sleep, 25
@@ -956,11 +956,11 @@ PlayerSearch() {
 			sleep, 25
 			SendInput, {enter}
 			sleep, 25
-			SendInput, % UiNaviKeybind
+			SendInput, % UiNaviKey
 			
 			sleep, 25
 			
-			SendInput, % UiNaviKeybind
+			SendInput, % UiNaviKey
 			sleep, 25
 			SendInput, {down}
 			sleep, 25
@@ -973,7 +973,7 @@ PlayerSearch() {
 			}
 			SendInput, {enter}
 			sleep, 25
-			SendInput, % UiNaviKeybind
+			SendInput, % UiNaviKey
 			sleep, % 15 * 1000
 			
 			SetTimer, GachaMacro, Off
