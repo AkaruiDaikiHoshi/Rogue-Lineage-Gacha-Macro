@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.21")
+CheckForNewVersions("v1.22")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -133,17 +133,15 @@ if (DisconnectDetection) then ; gets file paths for disconnect screenshots
 
 if (HasSilverCutoff) then ; gets file paths for silver screenshots
 {
-	global SilverSSC := 0 ; silver screenshot count
-	global SilverScreenshots := []
+	global SilverScreenshot := ""
 	
 	Loop, Files, % A_ScriptDir . "\*.png", FR
 	{
 		SplitPath, A_LoopFilePath, name, dir, ext, name_no_ext, drive
-		if InStr(name_no_ext, "silver") then
-		{
-			SilverSSC := SilverSSC + 1
-			SilverScreenshots.Push(A_LoopFilePath) ; puts file path in array
-		}
+		SilverCutoffFormat := StrReplace(SilverCutoff, " ")
+		StringLower, SilverCutoffFormat, SilverCutoffFormat
+		if (InStr(name_no_ext, "silver") && name_no_ext == SilverCutoffFormat) then
+			SilverScreenshot := A_LoopFilePath
 		else
 			continue
 	}
@@ -229,17 +227,18 @@ global ForceFieldMilisecondsLeft := 0
 
 global GachaGuyColors := ["0xFBA7BD", "0x875445"
 		, "0xF4D8BE", "0xC6B78F"
-		, "0xDB8899"]
+		, "0xDB8899", "0xBB7861"]
 global GCGachaGuyColors := ["0xFEAEFF", "0xFFC5FF" ; ; GC meaning glowing chair
 		, "0x940DFF", "0x746BB6"
-		, "0x9967C1", "0x6D3B6B"]
+		, "0x9967C1", "0x6D3B6B"
+		, "0xBF85C1"]
 global GGDO := GachaGuyDetectionOffset ; shorter name
 global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, A_ScreenWidth / 2.23, A_ScreenHeight - GGDO ; Left Section
 		, 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight / 2.25 ; Top Section
 		, A_ScreenWidth / 1.82, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
 		, 0 + GGDO, A_ScreenHeight / 1.54, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
 global GachaGuyCount := 0
-global GachaGuyDetectionVariation := 1 ; 3
+global GachaGuyDetectionVariation := 3 ; 3
 global GCGachaGuyDetectionVariation := 6 ; GC meaning glowing chair
 global GachaGuyCheckDuration := 10
 global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
@@ -258,7 +257,7 @@ global ScrollDetectionVariation := 60
 
 global SilverDetection_TopLeftCorner := [0, A_ScreenHeight // 1.05] ; its on the far left so thats why x is 0
 global SilverDetection_BottomRightCorner := [A_ScreenWidth // 15.23, A_ScreenHeight] ; bottom of screen
-global SilverDetectionVariation := 120
+global SilverDetectionVariation := 110
 global LowSilver := false
 
 global ScreenshotInterval_Miliseconds := ((ScreenshotInterval * 1000) * 60)
@@ -456,7 +455,7 @@ if (GachaGuyCount >= 1) then
 	if (GGFoundX) then
 		GGx := GGFoundX
 	if (GGFoundY) then
-		GGx := GGFoundY
+		GGy := GGFoundY
 	
 	PixelOffsetCords := [GGx, GGy
 	, GGx - PixelOffset, GGy
@@ -665,21 +664,15 @@ for SLindex, SLFilePath in ScrollScreenshots
 
 if !(LowSilver) then
 {
-	for SRindex, SRFilePath in SilverScreenshots
+	if FileExist(SilverScreenshot) then
 	{
-		if !FileExist(SRFilePath) then
-			continue
-		
-		ImageSearch, SRx, SRy, % SilverDetection_TopLeftCorner[1], % SilverDetection_TopLeftCorner[2], % SilverDetection_BottomRightCorner[1], % SilverDetection_BottomRightCorner[2], % "*" SilverDetectionVariation " " SRFilePath
+		ImageSearch, SRx, SRy, % SilverDetection_TopLeftCorner[1], % SilverDetection_TopLeftCorner[2], % SilverDetection_BottomRightCorner[1], % SilverDetection_BottomRightCorner[2], % "*" SilverDetectionVariation " " SilverScreenshot
 		if (ErrorLevel = 0) then
 		{
 			MacroForceStop := true
 			LowSilver := true
 			SendWebhook("LOW ON SILVER", true)
-			break
 		}
-		else
-			continue
 	}
 }
 
@@ -711,7 +704,7 @@ if ((A_TickCount - LastScreenshot) >= ScreenshotInterval_Miliseconds) then
 	while (!FileExist(ScreenshotIntervalFilePath) && (A_TickCount - LastScreenshot) <= 1 * 1000)
 		sleep, 100
 	
-	SendWebhook("MACRO INDEX: " MacroIndex, false, ScreenshotIntervalFilePath)
+	SendWebhook("SCREENSHOT INTERVAL`nMACRO INDEX: " MacroIndex, false, ScreenshotIntervalFilePath)
 }
 
 if (InputBlock) then
@@ -807,24 +800,6 @@ return
 
 
 ResetCameraAngle:
-/*
-SendInput, {,}
-Loop, 12
-{
-	sleep, 25
-	SendInput, {PgUp}
-}
-Loop, 12
-{
-	sleep, 25
-	SendInput, i
-}
-Loop, 2
-{
-	sleep, 25
-	SendInput, o
-}
-*/
 SendInput, {,}
 Loop, 12
 {
