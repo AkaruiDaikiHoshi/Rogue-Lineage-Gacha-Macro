@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.21")
+CheckForNewVersions("v1.22")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
