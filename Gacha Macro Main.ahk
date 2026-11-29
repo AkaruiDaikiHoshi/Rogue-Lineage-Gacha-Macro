@@ -442,7 +442,8 @@ if (GachaGuyCount >= 1) then
 		GGx := GGFoundX
 		GGy := GGFoundY
 	}
-	
+
+	/*
 	PixelOffsetCords := [GGx, GGy
 	, GGx - PixelOffset, GGy
 	, GGx - PixelOffset, GGy - PixelOffset
@@ -451,6 +452,12 @@ if (GachaGuyCount >= 1) then
 	, GGx + PixelOffset, GGy
 	, GGx + PixelOffset, GGy + PixelOffset
 	, GGx, GGy + PixelOffset
+	, GGx - PixelOffset, GGy + PixelOffset]
+	*/
+
+	PixelOffsetCords := [GGx - PixelOffset, GGy - PixelOffset
+	, GGx + PixelOffset, GGy - PixelOffset
+	, GGx + PixelOffset, GGy + PixelOffset
 	, GGx - PixelOffset, GGy + PixelOffset]
 	
 	; ^ x cords are odd, y cords are even
