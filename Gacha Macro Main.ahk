@@ -443,7 +443,16 @@ if (GachaGuyCount >= 1) then
 	, GGx - PixelOffset, GGy + PixelOffset]
 	
 	; ^ x cords are odd, y cords are even
-	
+
+	MouseMove, % GGx, % GGy
+	sleep, 20
+	Loop, 5
+	{
+		SendInput, {click}
+		sleep, 16
+		SendInput, {click}
+	}
+
 	for index, CordValue in PixelOffsetCords
 	{
 		if (Mod(index, 2) == 1) then ; odd number, x cord
