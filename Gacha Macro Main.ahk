@@ -244,6 +244,8 @@ global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
 global GachaGuySpinStop := false
 global GGx := 0 ; gacha guy found x
 global GGy := 0 ; gacha guy found y
+global GGFoundX := 0
+global GGFoundY := 0
 global GachaGuyErrorLevel := 1
 global GCGachaGuyErrorLevel := 1 ; ; GC meaning glowing chair
 global NoGachaGuyIndex := [] ; if no detect then it will go here and put the MacroIndex
@@ -368,6 +370,8 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 				PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GachaGuyColorID, % GachaGuyDetectionVariation, Fast
 				if (ErrorLevel == 0) then
 				{
+					GGFoundX := GGx
+					GGFoundY := GGy
 					GachaGuyErrorLevel := ErrorLevel
 					break
 				}
@@ -432,6 +436,12 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 
 if (GachaGuyCount >= 1) then
 {
+	if !(GGx && GGy) then
+	{
+		GGx := GGFoundX
+		GGy := GGFoundY
+	}
+	
 	PixelOffsetCords := [GGx, GGy
 	, GGx - PixelOffset, GGy
 	, GGx - PixelOffset, GGy - PixelOffset
