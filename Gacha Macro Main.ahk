@@ -617,7 +617,8 @@ for SLindex, SLFilePath in ScrollScreenshots
 					while (!FileExist(ScreenshotIntervalFilePath) && (A_TickCount - LastScrollScreenshot) <= 1 * 1000)
 						sleep, 100
 					
-					SendWebhook("ROLLED: " UpperCaseScrollName, true, ScreenshotScrollFilePath)
+					if (MacroIndex > 1) then
+						SendWebhook("ROLLED: " UpperCaseScrollName, true, ScreenshotScrollFilePath)
 				}
 				%ScrollName%Found := true
 			
