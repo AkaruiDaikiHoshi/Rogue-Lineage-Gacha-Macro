@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.20")
+CheckForNewVersions("v1.21")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -227,8 +227,9 @@ global FirstForceFieldDetected := false
 global ForceFieldSecondsLeft := 0
 global ForceFieldMilisecondsLeft := 0
 
-global GachaGuyColors := ["0xF5A0B7", "0x875445"
-		, "0xF4D8BE", "0xC6B78F"]
+global GachaGuyColors := ["0xFBA7BD", "0x875445"
+		, "0xF4D8BE", "0xC6B78F"
+		, "0xDB8899"]
 global GCGachaGuyColors := ["0xFEAEFF", "0xFFC5FF" ; ; GC meaning glowing chair
 		, "0x940DFF", "0x746BB6"
 		, "0x9967C1", "0x6D3B6B"]
@@ -238,7 +239,7 @@ global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, A_ScreenWidth / 2.23, A
 		, A_ScreenWidth / 1.82, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
 		, 0 + GGDO, A_ScreenHeight / 1.54, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
 global GachaGuyCount := 0
-global GachaGuyDetectionVariation := 3 ; 25
+global GachaGuyDetectionVariation := 1 ; 3
 global GCGachaGuyDetectionVariation := 6 ; GC meaning glowing chair
 global GachaGuyCheckDuration := 10
 global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
@@ -356,7 +357,7 @@ if (ForceFieldCount < ForceFieldCutoff) then ; NO FF
 }
 
 GachaGuyDetectionStartTime := A_TickCount
-while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Miliseconds) && GachaGuyCount <= 0)
+while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Miliseconds / 2) && GachaGuyCount <= 0 && GachaGuyErrorLevel == 1)
 {
 	for GGi, GachaGuyColorID in GachaGuyColors
 	{
@@ -379,7 +380,7 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 			}
 		}
 		
-		if (GachaGuyErrorLevel = 1) then
+		if (GachaGuyErrorLevel == 1) then
 		{
 			if (!GachaGuySpinStop) then
 			{
@@ -389,7 +390,7 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 			}
 		}
 		else
-		if (GachaGuyErrorLevel = 0) then
+		if (GachaGuyErrorLevel == 0) then
 		{
 			GachaGuyCount++
 			GachaGuySpinStop := true
@@ -397,53 +398,66 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 		}
 	}
 	
-	for GGi, GCGachaGuyColorID in GCGachaGuyColors
+	if (GachaGuyErrorLevel == 0) then
+		break
+}
+
+if (GachaGuyCount <= 0) then ; no gacha guy from above
+{
+	GachaGuyDetectionStartTime := A_TickCount
+	while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Miliseconds / 2) && GachaGuyCount <= 0 && GCGachaGuyErrorLevel == 1)
 	{
-		for GSi, Cords in GachaGuyDetectionSections
+		for GGi, GCGachaGuyColorID in GCGachaGuyColors
 		{
-			; its 4 cords for every section
-			; theres 4 sections
-			; it goes: 1, 5, 9, 13
-			Cords := GachaGuyDetectionSections ; makes it so that the pixel search doesnt go too far
-			if (GSi == 1 or GSi == 5 or GSi == 9 or GSi == 13) then
+			for GSi, Cords in GachaGuyDetectionSections
 			{
-				PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GCGachaGuyColorID, % GCGachaGuyDetectionVariation, Fast
-				if (ErrorLevel == 0) then
+				; its 4 cords for every section
+				; theres 4 sections
+				; it goes: 1, 5, 9, 13
+				Cords := GachaGuyDetectionSections ; makes it so that the pixel search doesnt go too far
+				if (GSi == 1 or GSi == 5 or GSi == 9 or GSi == 13) then
 				{
-					GCGachaGuyErrorLevel := ErrorLevel
-					break
+					PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GCGachaGuyColorID, % GCGachaGuyDetectionVariation, Fast
+					if (ErrorLevel == 0) then
+					{
+						GGFoundX := GGx
+						GGFoundY := GGy
+						GCGachaGuyErrorLevel := ErrorLevel
+						break
+					}
 				}
+			}
+			
+			if (GCGachaGuyErrorLevel == 1) then
+			{
+				if (!GachaGuySpinStop) then
+				{
+					sleep, 500
+					SendInput, {,}
+					sleep, 500
+				}
+			}
+			else
+			if (GCGachaGuyErrorLevel == 0) then
+			{
+				GachaGuyCount++
+				GachaGuySpinStop := true
+				break
 			}
 		}
 		
-		if (GCGachaGuyErrorLevel = 1) then
-		{
-			if (!GachaGuySpinStop) then
-			{
-				sleep, 500
-				SendInput, {,}
-				sleep, 500
-			}
-		}
-		else
-		if (GCGachaGuyErrorLevel = 0) then
-		{
-			GachaGuyCount++
-			GachaGuySpinStop := true
+		if (GCGachaGuyErrorLevel == 0) then
 			break
-		}
 	}
 }
 
 if (GachaGuyCount >= 1) then
 {
-	if !(GGx && GGy) then
-	{
+	if (GGFoundX) then
 		GGx := GGFoundX
-		GGy := GGFoundY
-	}
-
-	/*
+	if (GGFoundY) then
+		GGx := GGFoundY
+	
 	PixelOffsetCords := [GGx, GGy
 	, GGx - PixelOffset, GGy
 	, GGx - PixelOffset, GGy - PixelOffset
@@ -453,23 +467,8 @@ if (GachaGuyCount >= 1) then
 	, GGx + PixelOffset, GGy + PixelOffset
 	, GGx, GGy + PixelOffset
 	, GGx - PixelOffset, GGy + PixelOffset]
-	*/
-
-	PixelOffsetCords := [GGx - PixelOffset, GGy - PixelOffset
-	, GGx + PixelOffset, GGy - PixelOffset
-	, GGx + PixelOffset, GGy + PixelOffset
-	, GGx - PixelOffset, GGy + PixelOffset]
 	
 	; ^ x cords are odd, y cords are even
-
-	MouseMove, % GGx, % GGy
-	sleep, 20
-	Loop, 5
-	{
-		SendInput, {click}
-		sleep, 16
-		SendInput, {click}
-	}
 
 	for index, CordValue in PixelOffsetCords
 	{
@@ -813,6 +812,23 @@ Loop, 12
 	sleep, 25
 	SendInput, {PgUp}
 }
+Loop, 12
+{
+	sleep, 25
+	SendInput, i
+}
+Loop, 2
+{
+	sleep, 25
+	SendInput, o
+}
+/*
+SendInput, {,}
+Loop, 12
+{
+	sleep, 25
+	SendInput, {PgUp}
+}
 Loop, 3
 {
 	sleep, 25
@@ -828,6 +844,7 @@ Loop, 4
 	sleep, 25
 	SendInput, o
 }
+*/
 return
 
 
@@ -1143,6 +1160,9 @@ SetUiNavi() {
 
 
 CheckRealWebhook(webhookurl) {
+	if (webhookurl == "") then
+		return "No Webhook"
+	
 	whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
 	whr.Open("GET", webhookurl, true)
 	whr.Send()
@@ -1207,11 +1227,13 @@ CheckForNewVersions(FileVersion) {
 #If
 
 
+/*
 $f5::
 MouseGetPos, MouseX, MouseY,
 PixelGetColor, Color, % MouseX, % MouseY
 Msgbox % Color
 return
+*/
 
 
 *$f7::
