@@ -11,6 +11,16 @@ They are still in the code though.
 
 ----------------------------------------------------------------------------------
 
+<h3 align="center">Video Tutorial</h3>
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=XRpaiN6Btpw">
+    <img src="https://img.youtube.com/vi/XRpaiN6Btpw/0.jpg"
+         alt="Video Tutorial"
+         width="700">
+  </a>
+</p>
+
 <h3 align="center">Instructions</h3>
 
     Open Gui, set up settings/webhooks. (Normal settings work but you do need a webhook url)
