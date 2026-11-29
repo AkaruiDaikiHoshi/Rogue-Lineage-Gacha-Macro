@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.20")
+CheckForNewVersions("v1.21")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
@@ -592,17 +592,23 @@ CreateGui() {
 	Gui, %Gui1_Name%:Add, Edit, gUpdateSettings vPixelOffsetSaveInput Number x186 y195 w40 h25, % PixelOffset
 	Gui, %Gui1_Name%:Add, Edit, gUpdateSettings vScreenshotIntervalSaveInput Number x186 y225 w40 h25, % ScreenshotInterval
 	
-	SilverCoListText := SilverCutoff . "|"
+	if (SilverCutoff == "None") then
+		SilverCoListText := "None|"
+	else
+		SilverCoListText := "None"
+		
 	if (SilverCoList.MaxIndex() >= 1) then
 	{
 		for index, value in SilverCoList
-			SilverCoListText .= "|" . value
+		{
+			if (value == SilverCutoff) then
+				SilverCoListText .= "|" . value . "|"
+			else
+				SilverCoListText .= "|" . value
+		}
 	}
 	else
 		SilverCoListText .= "|"
-	
-	if !InStr(SilverCoListText, "None") then
-		SilverCoListText := "None|" . SilverCoListText
 	
 	Gui, %Gui1_Name%:Add, DropDownList, gUpdateSettings vSilverCutoffSaveInput x115 y255 w111, % SilverCoListText
 	
