@@ -807,6 +807,7 @@ return
 
 
 ResetCameraAngle:
+/*
 SendInput, {,}
 Loop, 12
 {
@@ -823,7 +824,7 @@ Loop, 2
 	sleep, 25
 	SendInput, o
 }
-/*
+*/
 SendInput, {,}
 Loop, 12
 {
@@ -845,7 +846,6 @@ Loop, 4
 	sleep, 25
 	SendInput, o
 }
-*/
 return
 
 
