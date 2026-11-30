@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.23")
+CheckForNewVersions("v1.24")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -98,6 +98,9 @@ if (PlayerDetectionPath != "Off" && PlayerDetectionPath != "ERROR") then
 	PlayerDetectionStop := PlayerDetectionPath == "Stop"
 if (UiNaviKey == "ERROR" or UiNaviKey == "") then
 	global UiNaviKey := "\"
+else
+if (UiNaviKey == "#") then
+	global UiNaviKey := Chr(35)
 
 if (!A_IsAdmin && InputBlock) then
 {
