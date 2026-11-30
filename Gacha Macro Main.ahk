@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.24")
+CheckForNewVersions("v1.25")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -28,6 +28,7 @@ SetUiNavi()
 ; gets the roblox settings file
 ; checks to see if you have ui navi set to true
 ; if not then it sets it to true
+global UiNaviKey := "{SC02B}"
 
 global IniFile := A_ScriptDir . "\Menu Gacha Macro Settings.ini"
 global IniFileSection := "Stored Variables"
@@ -64,7 +65,6 @@ IniRead, DisconnectDetection, % IniFile, % IniFileSection, DisconnectDetection
 IniRead, ScrollAutoPop, % IniFile, % IniFileSection, ScrollAutoPop
 IniRead, PlayerCountCutoff, % IniFile, % IniFileSection, PlayerCountCutoff
 IniRead, PlayerDetectionPath, % IniFile, % IniFileSection, PlayerDetectionPath
-IniRead, UiNaviKey, % IniFile, % IniFileSection, UiNaviKey
 
 global InputBlock := InputBlock == "On"
 global TimeGainedToolTip := TimeGainedToolTip == "On"
@@ -96,11 +96,6 @@ if (PlayerCountCutoff == "ERROR") then
 global PlayerDetectionStop := false
 if (PlayerDetectionPath != "Off" && PlayerDetectionPath != "ERROR") then
 	PlayerDetectionStop := PlayerDetectionPath == "Stop"
-if (UiNaviKey == "ERROR" or UiNaviKey == "") then
-	global UiNaviKey := "\"
-else
-if (UiNaviKey == "#") then
-	global UiNaviKey := Chr(35)
 
 if (!A_IsAdmin && InputBlock) then
 {
