@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.22")
+CheckForNewVersions("v1.23")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -254,7 +254,7 @@ global NoGachaGuyIndex := [] ; if no detect then it will go here and put the Mac
 
 global ScrollDetection_TopLeftCorner := [A_ScreenWidth // 4.09, A_ScreenHeight // 2.41]
 global ScrollDetection_BottomRightCorner := [A_ScreenWidth // 1.33, A_ScreenHeight // 1.08]
-global ScrollDetectionVariation := 60
+global ScrollDetectionVariation := 100
 
 global SilverDetection_TopLeftCorner := [0, A_ScreenHeight // 1.05] ; its on the far left so thats why x is 0
 global SilverDetection_BottomRightCorner := [A_ScreenWidth // 15.23, A_ScreenHeight] ; bottom of screen
@@ -291,6 +291,9 @@ if (MacroForceStop) then
 	SetTimer, GachaMacro, Off
 	WebhookMessage := "MACRO STOPPED"
 	SendWebhook(WebhookMessage, true)
+
+	if (InputBlock) then
+		BlockInput, Off
 	return
 }
 
@@ -350,7 +353,10 @@ if (ForceFieldCount < ForceFieldCutoff) then ; NO FF
 	WebhookMessage .= "`nMACRO INDEX: " MacroIndex
 	WebhookMessage .= "``````INFORMATION:`nAfter Unmenuing`nDid not detect force field at first (Duration)`nOr`nDid not capture enough force field pixels (Cutoff)``````"
 	SendWebhook(WebhookMessage)
-	
+
+	if (InputBlock) then
+		BlockInput, Off
+
 	sleep, % DelayBetweenMenuSpawn * 1000
 	SetTimer, GachaMacro, Off
 	SetTimer, GachaMacro, % 1 * 1000
@@ -581,12 +587,17 @@ else ; NO GACHA GUY
 			UiNavigation("", "Menu")
 			
 			MacroForceStop := true
+
+			if (InputBlock) then
+				BlockInput, Off
 			
 			sleep, 500
 			
 			WebhookMessage := "NO GACHA GUY 3 TIMES IN A ROW"
 			WebhookMessage .= "`nMOST LIKELY HAVE DIED"
 			SendWebhook(WebhookMessage, true)
+
+			SetTimer, GachaMacro, Off
 			return
 		}
 		NoGachaGuyIndex := []
