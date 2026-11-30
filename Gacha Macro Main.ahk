@@ -93,10 +93,11 @@ global DisconnectDetection := DisconnectDetection == "On" ; idk
 global ScrollAutoPop := ScrollAutoPop == "On"
 if (PlayerCountCutoff == "ERROR") then
 	PlayerCountCutoff := 1
-
 global PlayerDetectionStop := false
 if (PlayerDetectionPath != "Off" && PlayerDetectionPath != "ERROR") then
 	PlayerDetectionStop := PlayerDetectionPath == "Stop"
+if (UiNaviKey == "ERROR" or UiNaviKey == "") then
+	global UiNaviKey := "\"
 
 if (!A_IsAdmin && InputBlock) then
 {
