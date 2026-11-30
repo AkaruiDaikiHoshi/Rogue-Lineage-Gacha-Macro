@@ -252,7 +252,8 @@ global NoGachaGuyIndex := [] ; if no detect then it will go here and put the Mac
 
 global ScrollDetection_TopLeftCorner := [A_ScreenWidth // 4.09, A_ScreenHeight // 2.41]
 global ScrollDetection_BottomRightCorner := [A_ScreenWidth // 1.33, A_ScreenHeight // 1.08]
-global ScrollDetectionVariation := 70
+global ScrollDetectionVariation := 80 ; 60 works if not highlighted (equipped), but if
+; ^ the screenshots are highlighted then make it ~70+
 
 global SilverDetection_TopLeftCorner := [0, A_ScreenHeight // 1.05] ; its on the far left so thats why x is 0
 global SilverDetection_BottomRightCorner := [A_ScreenWidth // 15.23, A_ScreenHeight] ; bottom of screen
