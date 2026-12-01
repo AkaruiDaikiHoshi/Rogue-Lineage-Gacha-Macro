@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.23")
+CheckForNewVersions("v1.24")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
@@ -104,7 +104,10 @@ global SettingEasterEggs := {"ErrorIgnore": false
 	, "ScrollAutoPop": "Off"
 	, "PlayerCountCutoff": 3
 	, "PlayerDetectionPath": "Stop"
-	, "UINaviKey": "\"}
+	, "UINaviKey": "\" ; no longer needed, fixed
+	, "_GuiMainColor": "111111"
+	, "_GuiBorderColor": "E4F0F6"
+	, "_GuiTextColor": "E4F0F6"}
 
 LoadVariables(SettingDefaults, IniFile, IniFileSection)
 
@@ -529,8 +532,19 @@ CreateGui() {
 	Gui_XPos := (A_ScreenWidth // 2) - (Gui_Width // 2)
 	Gui_YPos := (A_ScreenHeight // 2) - (Gui_Height // 2) ; (A_ScreenHeight // 2) - (Gui_Height // 2)
 	Gui_Expanded := false
-	GuiMainColor := "111111"
-	GuiTextColor := "E4F0F6"
+	
+	if (_GuiMainColor == "ERROR") then
+		_GuiMainColor := "111111"
+	GuiMainColor := _GuiMainColor
+	
+	if (_GuiBorderColor == "ERROR") then
+		_GuiBorderColor := "E4F0F6"
+	GuiBorderColor := _GuiBorderColor
+	
+	if (_GuiTextColor == "ERROR") then
+		_GuiTextColor := "E4F0F6"
+	GuiTextColor := _GuiTextColor
+	
 	GuiLinkColor := "5694EA"
 	GuiFont := "MS Sans Serif"
 	
@@ -539,15 +553,15 @@ CreateGui() {
 	Gui, %Gui1_Name%:New
 	Gui, %Gui1_Name%:Color, c%GuiMainColor%
 	Gui, %Gui1_Name%:Font, c%GuiTextColor% s12, %GuiFont%
-	Draw_Outline(Gui1_Name, 0, 0, Gui1_Width, Gui1_Height, GuiTextColor, 2)
+	Draw_Outline(Gui1_Name, 0, 0, Gui1_Width, Gui1_Height, GuiBorderColor, 2)
 	
 	Gui, Add, Text, vDummyText x-1000 y-1000 w0 h0, Dummy Text
 	
 	Gui, %Gui1_Name%:Add, Text, vTitleText +0x200 y10, Auto FF Gacha Settings
 	GuiControlGet, Pos, Pos, TitleText
 	GuiControl, %Gui1_Name%:Move, TitleText, % "x" ((Gui1_Width - PosW) // 2) + 2
-	Draw_Line(Gui1_Name, 0, 35, Gui1_Width, 2, GuiTextColor)
-	Draw_Line(Gui1_Name, Gui1_Width // 2, 35, 2, Gui1_Height - 35, GuiTextColor)
+	Draw_Line(Gui1_Name, 0, 35, Gui1_Width, 2, GuiBorderColor)
+	Draw_Line(Gui1_Name, Gui1_Width // 2, 35, 2, Gui1_Height - 35, GuiBorderColor)
 	Gui, %Gui1_Name%:Font, c%GuiTextColor% s10 norm, %GuiFont%
 	
 	; TEXTS/PICTURES ----------------------------
@@ -654,8 +668,8 @@ CreateGui() {
 	Gui, %Gui1_Name%:Add, Text, x614 y85 w250 h25, Webhook Customization
 	Gui, %Gui1_Name%:Font, c%GuiTextColor% s10 norm, %GuiFont%
 	
-	Draw_Outline(Gui1_Name, Gui1_Width - 1, 0, Gui2_Width, Gui2_Height, GuiTextColor, 2)
-	Draw_Line(Gui1_Name, Gui1_Width - 1, 75, Gui2_Width, 2, GuiTextColor)
+	Draw_Outline(Gui1_Name, Gui1_Width - 1, 0, Gui2_Width, Gui2_Height, GuiBorderColor, 2)
+	Draw_Line(Gui1_Name, Gui1_Width - 1, 75, Gui2_Width, 2, GuiBorderColor)
 	
 	Gui, %Gui1_Name%:Add, Text, x510 y15 w250 h25, Webhook URL
 	Gui, %Gui1_Name%:Add, Text, x510 y45 w250 h25, Screenshot Webhook URL
@@ -696,7 +710,7 @@ CreateGui() {
 	; GUI 1.5 -------------------------------------
 	
 	Gui, %Gui1_Name%:Font, c%GuiTextColor% s10 norm, %GuiFont%
-	Draw_Outline(Gui1_Name, 0, Gui2_Height - 1, Gui1_Width, Gui2_Height, GuiTextColor, 2)
+	Draw_Outline(Gui1_Name, 0, Gui2_Height - 1, Gui1_Width, Gui2_Height, GuiBorderColor, 2)
 	
 	; About Settings Part 1
 	
@@ -772,7 +786,7 @@ CreateGui() {
 	
 	; GUI 2.5 -------------------------------------
 	
-	Draw_Outline(Gui1_Name, Gui1_Width - 1, Gui2_Height - 1, Gui_Width - Gui1_Width, Gui2_Height, GuiTextColor, 2)
+	Draw_Outline(Gui1_Name, Gui1_Width - 1, Gui2_Height - 1, Gui_Width - Gui1_Width, Gui2_Height, GuiBorderColor, 2)
 	
 	; About Webhooks Part 1
 	
@@ -818,8 +832,11 @@ CreateGui2() {
 	Gui_Height2 := 300
 	Gui_XPos2 := (Gui_X + (Gui_W // 2) - (Gui_Width2 // 2)) ; (A_ScreenWidth // 2) - (Gui_Width2 // 2)
 	Gui_YPos2 := Gui_Y + Gui_H
-	GuiMainColor := "111111"
-	GuiTextColor := "E4F0F6"
+	
+	GuiMainColor := (_GuiMainColor ? _GuiMainColor : "111111")
+	GuiBorderColor := (_GuiBorderColor ? _GuiBorderColor : "E4F0F6")
+	GuiTextColor := (_GuiTextColor ? _GuiTextColor : "E4F0F6")
+	
 	GuiFont := "MS Sans Serif"
 	
 	; GUI 1 -------------------------------------
@@ -827,7 +844,7 @@ CreateGui2() {
 	Gui, %Gui2_Name%:New
 	Gui, %Gui2_Name%:Color, c%GuiMainColor%
 	Gui, %Gui2_Name%:Font, c%GuiTextColor% s10 norm, %GuiFont%
-	Draw_Outline(Gui2_Name, 0, 0, Gui_Width2, Gui_Height2, GuiTextColor, 2)
+	Draw_Outline(Gui2_Name, 0, 0, Gui_Width2, Gui_Height2, GuiBorderColor, 2)
 	
 	Gui, Add, Text, vDummyText x-1000 y-1000 w0 h0, Dummy Text
 	
@@ -836,6 +853,9 @@ CreateGui2() {
 	Gui, %Gui2_Name%:Add, Text, x10 y70, Player Detection Path
 	Gui, %Gui2_Name%:Add, Text, x10 y100, Disconnect Detection
 	;Gui, %Gui2_Name%:Add, Text, x10 y130, UI Navi Key
+	Gui, %Gui2_Name%:Add, Text, x10 y130, Gui Main Color
+	Gui, %Gui2_Name%:Add, Text, x10 y160, Gui Border Color
+	Gui, %Gui2_Name%:Add, Text, x10 y190, Gui Text Color
 	
 	if (ScrollAutoPop == "On") then
 		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vScrollAutoPopSaveInput x110 y7 w40, % "Off|On||"
@@ -868,6 +888,21 @@ CreateGui2() {
 	else
 		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vUINaviKeySaveInput x90 y127 w40 h25, \
 	*/
+	
+	if (GuiMainColor != 1) then
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiMainColorSaveInput x125 y127 w60 h25, % GuiMainColor
+	else
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiMainColorSaveInput x125 y127 w60 h25, % SettingEasterEggs["_GuiMainColor"]
+	
+	if (GuiBorderColor != 1) then
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiBorderColorSaveInput x125 y157 w60 h25, % GuiBorderColor
+	else
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiBorderColorSaveInput x125 y157 w60 h25, % SettingEasterEggs["_GuiBorderColor"]
+	
+	if (GuiTextColor != 1) then
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiTextColorSaveInput x125 y187 w60 h25, % GuiTextColor
+	else
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiTextColorSaveInput x125 y187 w60 h25, % SettingEasterEggs["_GuiTextColor"]
 	
 	Gui, %Gui2_Name%:+AlwaysOnTop +ToolWindow -Caption
 	Gui, %Gui2_Name%:Show, % "NoActivate W" Gui_Width2 " H" Gui_Height2 " X" Gui_XPos2 " Y" Gui_YPos2, Easter Egg Gui
