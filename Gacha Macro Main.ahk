@@ -208,10 +208,11 @@ ResolutionRatio := [A_ScreenWidth / 1920, A_ScreenHeight / 1080]
 global PlayerCount := 0
 global PlayerNameColors := ["0xE9EAE9", "0xB6B8B5"]
 global PlayerNameDetectionVariation := 3
-global PlayerSearchDetectionSections := [0, A_ScreenHeight / 14.4, A_ScreenWidth / 2.57, A_ScreenHeight / 1.08 ; Left Section
-		, 0, A_ScreenHeight / 14.4, A_ScreenWidth / 1.14, A_ScreenHeight / 3.17 ; Top Section
-		, A_ScreenWidth / 1.63, A_ScreenHeight / 14.4, A_ScreenWidth / 1.14, A_ScreenHeight / 1.08 ; Right Section
-		, 0, A_ScreenHeight / 1.41, A_ScreenWidth / 1.14, A_ScreenHeight / 1.16] ; Bottom Section
+global PlayerSearchDetectionSections := [100 * ResolutionRatio[1], 75 * ResolutionRatio[2], 747 * ResolutionRatio[1], 1000 * ResolutionRatio[2] ; Left Section
+		, 100 * ResolutionRatio[1], 75 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 340 * ResolutionRatio[2] ; Top Section
+		, 1177 * ResolutionRatio[1], 75 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 1000 * ResolutionRatio[2] ; Right Section
+		, 100 * ResolutionRatio[1], 765 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 931 * ResolutionRatio[2] ; Bottom Section
+		, 747 * ResolutionRatio[1], 340 * ResolutionRatio[2], 1177 * ResolutionRatio[1], 765 * ResolutionRatio[2]] ; Middle Section
 
 global ForceFieldColors := ["0xB9B496", "0x9FA16B", "0xC2C6A2", "0x50A787", "0xD3D8C8", "0xBBB699"]
 global ForceFieldCount := 0
@@ -219,8 +220,8 @@ global ForceFieldWaitCount := 0
 global ForceFieldWaitTime_Miliseconds := ForceFieldWaitTime * 1000
 global ForceFieldCheckDuration_Miliseconds := ForceFieldCheckDuration * 1000
 global ForceFieldCheckDuration_2_Miliseconds := ForceFieldWaitCheckDetection * 1000
-global ForceFieldDetection_TopLeftCorner := [A_ScreenWidth // 2.74, A_ScreenHeight // 2.88]
-global ForceFieldDetection_BottomRightCorner := [A_ScreenWidth // 1.59, A_ScreenHeight // 1.32]
+global ForceFieldDetection_TopLeftCorner := [780 * ResolutionRatio[1], 370 * ResolutionRatio[2]]
+global ForceFieldDetection_BottomRightCorner := [1140 * ResolutionRatio[1], 760 * ResolutionRatio[2]]
 global ForceFieldDetectionVariation_1 := 20
 global ForceFieldDetectionVariation_2 := 3
 global FirstForceFieldDetected := false
@@ -235,10 +236,11 @@ global GCGachaGuyColors := ["0xFEAEFF", "0xFFC5FF" ; ; GC meaning glowing chair
 		, "0x9967C1", "0x6D3B6B"
 		, "0xBF85C1"]
 global GGDO := GachaGuyDetectionOffset ; shorter name
-global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, A_ScreenWidth / 2.23, A_ScreenHeight - GGDO ; Left Section
-		, 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight / 2.25 ; Top Section
-		, A_ScreenWidth / 1.82, 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
-		, 0 + GGDO, A_ScreenHeight / 1.54, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
+global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 860 * ResolutionRatio[1], A_ScreenHeight - GGDO ; Left Section
+        , 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, 480 * ResolutionRatio[2] ; Top Section
+        , 1054 * ResolutionRatio[1], 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
+        , 0 + GGDO, 700 * ResolutionRatio[2], A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
+
 global GachaGuyCount := 0
 global GachaGuyDetectionVariation := 3 ; 3
 global GCGachaGuyDetectionVariation := 6 ; GC meaning glowing chair
@@ -920,7 +922,7 @@ PlayerSearch() {
 		for PSi, Cords in PlayerSearchDetectionSections ; im using this so it doesnt detect ff
 		{
 			Cords := PlayerSearchDetectionSections ; makes it so that the pixel search doesnt go too far
-			if (PSi == 1 or PSi == 5 or PSi == 9 or PSi == 13) then
+			if (PSi == 1 or PSi == 5 or PSi == 9 or PSi == 13 or PSi == 17) then
 			{
 				PixelSearch, Plx, Ply, % Cords[PSi], % Cords[PSi + 1], % Cords[PSi + 2], % Cords[PSi + 3], % value, % PlayerNameDetectionVariation, Fast
 				if (ErrorLevel == 0) then
