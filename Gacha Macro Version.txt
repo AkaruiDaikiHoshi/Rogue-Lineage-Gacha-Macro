@@ -1,4 +1,4 @@
-Macro Version: v1.25
+Macro Version: v1.26
 Gui Version: v1.24
 
 
