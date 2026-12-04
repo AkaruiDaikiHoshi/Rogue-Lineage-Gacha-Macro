@@ -602,6 +602,8 @@ else ; NO GACHA GUY
 			SendWebhook(WebhookMessage, true)
 
 			SetTimer, GachaMacro, Off
+			
+			NoGachaGuyIndex := []
 			return
 		}
 		NoGachaGuyIndex := []
