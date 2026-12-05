@@ -102,7 +102,7 @@ global SettingDefaults := {"WebhookURL": ""
 global SettingEasterEggs := {"ErrorIgnore": false
 	, "DisconnectDetection": "Off"
 	, "ScrollAutoPop": "Off"
-	, "PlayerCountCutoff": 3
+	, "PlayerCountCutoff": 1
 	, "PlayerDetectionPath": "Stop"
 	, "UINaviKey": "\" ; no longer needed, fixed
 	, "_GuiMainColor": "111111"
