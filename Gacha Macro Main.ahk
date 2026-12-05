@@ -153,7 +153,8 @@ global ScrollNames := []
 Loop, Files, % A_ScriptDir . "\*.png", FR
 {
 	SplitPath, A_LoopFilePath, name, dir, ext, name_no_ext, drive
-	if InStr(name_no_ext, "scroll") then
+	
+	if ((dir == A_ScriptDir . "\ScrollScreenshots") && (InStr(name_no_ext, "scroll"))) then
 	{
 		ScrollSSC := ScrollSSC + 1
 		ScrollScreenshots.Push(A_LoopFilePath) ; puts file path in array
@@ -206,13 +207,12 @@ ResolutionRatio := [A_ScreenWidth / 1920, A_ScreenHeight / 1080]
 ; ^ since the macro was tested and made in 1920x1080 environments
 
 global PlayerCount := 0
-global PlayerNameColors := ["0xE9EAE9", "0xB6B8B5"]
+global PlayerNameColors := ["0xE9EAE9"] ; , "0xB6B8B5"]
 global PlayerNameDetectionVariation := 3
 global PlayerSearchDetectionSections := [100 * ResolutionRatio[1], 75 * ResolutionRatio[2], 747 * ResolutionRatio[1], 1000 * ResolutionRatio[2] ; Left Section
 		, 100 * ResolutionRatio[1], 75 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 340 * ResolutionRatio[2] ; Top Section
 		, 1177 * ResolutionRatio[1], 75 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 1000 * ResolutionRatio[2] ; Right Section
-		, 100 * ResolutionRatio[1], 765 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 931 * ResolutionRatio[2] ; Bottom Section
-		, 747 * ResolutionRatio[1], 340 * ResolutionRatio[2], 1177 * ResolutionRatio[1], 765 * ResolutionRatio[2]] ; Middle Section
+		, 100 * ResolutionRatio[1], 765 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 931 * ResolutionRatio[2]] ; Bottom Section
 
 global ForceFieldColors := ["0xB9B496", "0x9FA16B", "0xC2C6A2", "0x50A787", "0xD3D8C8", "0xBBB699"]
 global ForceFieldCount := 0
@@ -244,7 +244,7 @@ global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 860 * ResolutionRatio[1
 global GachaGuyCount := 0
 global GachaGuyDetectionVariation := 3 ; 3
 global GCGachaGuyDetectionVariation := 6 ; GC meaning glowing chair
-global GachaGuyCheckDuration := 10
+global GachaGuyCheckDuration := 1
 global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
 global GachaGuySpinStop := false
 global GGx := 0 ; gacha guy found x
@@ -255,8 +255,8 @@ global GachaGuyErrorLevel := 1
 global GCGachaGuyErrorLevel := 1 ; ; GC meaning glowing chair
 global NoGachaGuyIndex := [] ; if no detect then it will go here and put the MacroIndex
 
-global ScrollDetection_TopLeftCorner := [A_ScreenWidth // 4.09, A_ScreenHeight // 2.41]
-global ScrollDetection_BottomRightCorner := [A_ScreenWidth // 1.33, A_ScreenHeight // 1.08]
+global ScrollDetection_TopLeftCorner := [0, 0] ; [A_ScreenWidth // 4.09, A_ScreenHeight // 2.41]
+global ScrollDetection_BottomRightCorner := [A_ScreenWidth, A_ScreenHeight] ; [A_ScreenWidth // 1.33, A_ScreenHeight // 1.08]
 global ScrollDetectionVariation := 60 ; ~50-60 works if not highlighted (equipped), but if
 ; ^ the screenshots are highlighted then make it ~70+
 
@@ -637,24 +637,25 @@ for SLindex, SLFilePath in ScrollScreenshots
 					if (MacroIndex > 1) then
 						SendWebhook("ROLLED: " UpperCaseScrollName, true, ScreenshotScrollFilePath)
 				}
-				%ScrollName%Found := true
+				if !(MacroIndex > 1) then
+					%ScrollName%Found := true
 			
-				if (HasSnarvCutoff) then
+				if (HasSnarvCutoff && InStr(ScrollName, "snarv")) then
 				{
-					if InStr(ScrollName, "snarv") then
-						MacroForceStop := true
+					SendWebhook("SNARV CUTOFF ON`nSTOPPING MACRO")
+					MacroForceStop := true
 				}
 
-				if (HasHoppaCutoff) then
+				if (HasHoppaCutoff && InStr(ScrollName, "hoppa")) then
 				{
-					if InStr(ScrollName, "hoppa") then
-						MacroForceStop := true
+					SendWebhook("HOPPA CUTOFF ON`nSTOPPING MACRO")
+					MacroForceStop := true
 				}
 				
-				if (HasPercCutoff) then
+				if (HasPercCutoff && InStr(ScrollName, "perc")) then
 				{
-					if InStr(ScrollName, "perc") then
-						MacroForceStop := true
+					SendWebhook("PERC CUTOFF ON`nSTOPPING MACRO")
+					MacroForceStop := true
 				}
 				
 				if (ScrollAutoPop) then
@@ -676,8 +677,6 @@ for SLindex, SLFilePath in ScrollScreenshots
 			}
 		}
 	}
-	else
-		continue
 }
 
 if !(LowSilver) then
@@ -872,11 +871,25 @@ ResetVariables() {
 UiNavigation(Direction := "", IsMenu := "") {
 	global
 	
+	WinActivate, ahk_id %RobloxID%
+	
+	sleep, 25
+	
 	SendInput, % UiNaviKey
 	sleep, 25
 	if (Direction != "") then
 	{
 		SendInput, {%Direction%}
+		sleep, 25
+	}
+	else
+	if (IsMenu != "") then
+	{
+		SendInput, {down}
+		sleep, 25
+		SendInput, {right}
+		sleep, 25
+		SendInput, {left}
 		sleep, 25
 	}
 	SendInput, {enter}
@@ -885,7 +898,7 @@ UiNavigation(Direction := "", IsMenu := "") {
 	
 	if (FileExist(MenuButtonFilePath) && Direction == "" && IsMenu != "") then
 	{
-		sleep, % 1 * 1000
+		;sleep, % 1 * 1000
 		MenuDetectionStartTime := A_TickCount
 		InMenu := false
 		while (!InMenu && (A_TickCount - MenuDetectionStartTime) <= 2 * 1000) ; 2 second cutoff
@@ -893,11 +906,11 @@ UiNavigation(Direction := "", IsMenu := "") {
 			ImageSearch, FoundX, FoundY, % A_ScreenWidth / 2, 0, % A_ScreenWidth, % A_ScreenHeight / 2, % "*" MenuDetectionVariation " " MenuButtonFilePath
 			if (ErrorLevel == 0) then
 			{
-				SendInput, \
+				SendInput, % UiNaviKey
 				sleep, 25
 				SendInput, {enter}
 				sleep, 25
-				SendInput, \
+				SendInput, % UiNaviKey
 				sleep, 250
 			}
 			else
@@ -924,7 +937,7 @@ PlayerSearch() {
 		for PSi, Cords in PlayerSearchDetectionSections ; im using this so it doesnt detect ff
 		{
 			Cords := PlayerSearchDetectionSections ; makes it so that the pixel search doesnt go too far
-			if (PSi == 1 or PSi == 5 or PSi == 9 or PSi == 13 or PSi == 17) then
+			if (PSi == 1 or PSi == 5 or PSi == 9 or PSi == 13) then
 			{
 				PixelSearch, Plx, Ply, % Cords[PSi], % Cords[PSi + 1], % Cords[PSi + 2], % Cords[PSi + 3], % value, % PlayerNameDetectionVariation, Fast
 				if (ErrorLevel == 0) then
@@ -941,12 +954,12 @@ PlayerSearch() {
 	
 	if (PlayerCount >= PlayerCountCutoff) then
 	{
-		;UiNavigation("", "Menu")
+		UiNavigation("", "Menu")
+		SetTimer, GachaMacro, Off
 		if (PlayerDetectionPath == "Stop") then
 		{
 			MacroForceStop := true
 			SendWebhook("DETECTED PLAYER`nDETECTION PATH: " PlayerDetectionPath "`nPLAYER CORDS: " Plx ", " Ply)
-			SetTimer, GachaMacro, Off
 		}
 		else
 		if (PlayerDetectionPath == "Hop") then
@@ -994,7 +1007,6 @@ PlayerSearch() {
 			SendInput, % UiNaviKey
 			sleep, % 15 * 1000
 			
-			SetTimer, GachaMacro, Off
 			SetTimer, GachaMacro, % 1 * 1000
 		}
 		
@@ -1062,10 +1074,11 @@ TakeScreenshot(SSFilePath) {
 	
 	if FileExist(Screenshot_dir) then
 		RunWait, PowerShell -Command "Add-Type -AssemblyName System.Windows.Forms; $clipboard = [Windows.Forms.Clipboard]::GetImage(); $clipboard.Save('%SSFilePath%')",, Hide
-	
 	; ^ this just makes it so that the screenshot
 	; (which is on clipboard) goes to "SSFilePath"
 	; that is all.
+	
+	return FileExist(SSFilePath) == "A"
 }
 
 
