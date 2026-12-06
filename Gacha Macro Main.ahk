@@ -236,10 +236,18 @@ global GCGachaGuyColors := ["0xFEAEFF", "0xFFC5FF" ; ; GC meaning glowing chair
 		, "0x9967C1", "0x6D3B6B"
 		, "0xBF85C1"]
 global GGDO := GachaGuyDetectionOffset ; shorter name
+/*
 global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 860 * ResolutionRatio[1], A_ScreenHeight - GGDO ; Left Section
         , 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, 480 * ResolutionRatio[2] ; Top Section
         , 1054 * ResolutionRatio[1], 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
         , 0 + GGDO, 700 * ResolutionRatio[2], A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
+*/
+; OLD ^^ --------------------------------------------------------------------------------------------------------------- OLD ^^
+
+global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 780 * ResolutionRatio[1], A_ScreenHeight - GGDO ; Left Section
+        , 0 + GGDO, 0 + GGDO, A_ScreenWidth - GGDO, 370 * ResolutionRatio[2] ; Top Section
+        , 1140 * ResolutionRatio[1], 0 + GGDO, A_ScreenWidth - GGDO, A_ScreenHeight - GGDO ; Right Section
+        , 0 + GGDO, 760 * ResolutionRatio[2], A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
 
 global GachaGuyCount := 0
 global GachaGuyDetectionVariation := 3 ; 3
