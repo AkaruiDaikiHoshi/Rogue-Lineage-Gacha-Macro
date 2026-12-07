@@ -63,6 +63,6 @@ if (!FileExist(MacroFilePath) or !FileExist(GuiFilePath)) then
 	Msgbox % GachaFileText . "`nOne download has failed. Old versions are in ""TemporaryFolder"""
 else
 {
-	FileRemoveDir, % TempDir, 1 ; deletes temp folder if both macro downloads were successful
+	;FileRemoveDir, % TempDir, 1 ; deletes temp folder if both macro downloads were successful
 	Msgbox % GachaFileText
 }
