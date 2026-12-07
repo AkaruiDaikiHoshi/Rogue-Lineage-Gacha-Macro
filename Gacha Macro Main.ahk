@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.26")
+CheckForNewVersions("v1.27")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -193,6 +193,11 @@ global WebhookMessage := ""
 global MacroIndex := 0 ; how many times it has looped
 global MacroForceStop := false
 global RobloxID := 0
+global Roblox_X := 0
+global Roblox_Y := 0
+global Roblox_W := 0
+global Roblox_H := 0
+global ShowedErrorText := false
 
 global DelayBetweenMenuSpawn := 10 ; 10 seconds
 global SleepTimer_Miliseconds := SleepTimer * 1000
@@ -223,7 +228,8 @@ global ForceFieldCheckDuration_2_Miliseconds := ForceFieldWaitCheckDetection * 1
 global ForceFieldDetection_TopLeftCorner := [780 * ResolutionRatio[1], 370 * ResolutionRatio[2]]
 global ForceFieldDetection_BottomRightCorner := [1140 * ResolutionRatio[1], 760 * ResolutionRatio[2]]
 global ForceFieldDetectionVariation_1 := 20
-global ForceFieldDetectionVariation_2 := 3
+global ForceFieldDetectionVariation_2 := 4
+global ForceFieldCutoff_2 := Round(ForceFieldCutoff / 2)
 global FirstForceFieldDetected := false
 global ForceFieldSecondsLeft := 0
 global ForceFieldMilisecondsLeft := 0
@@ -281,10 +287,28 @@ return
 
 
 StartGachaMacro:
-SendWebhook("MACRO STARTED")
 WinGet, RobloxID, ID, A
+WinGetPos, Roblox_X, Roblox_Y, Roblox_W, Roblox_H, ahk_id %RobloxID%
+MatchComputerRes := A_ScreenWidth == 1920 and A_ScreenHeight == 1080
+MatchRobloxRes := Roblox_X == 0 and Roblox_Y == 0 and Roblox_W == A_ScreenWidth and Roblox_H == A_ScreenHeight and MatchComputerRes
+GoodToRun := MatchComputerRes and MatchRobloxRes
+if (!GoodToRun and !ShowedErrorText) then
+{
+	ErrorText := ""
+	if (!MatchComputerRes) then
+		ErrorText .= "Make sure to be on 1920x1080 resolution for the macro to work."
+	if (!MatchRobloxRes) then
+		ErrorText .= "`nMake sure Roblox is fullscreened, meaning you can't see the tab or x at the top of the window."
+	
+	ErrorText .= "`nIf this is an error, press your start macro hotkey again."
+	ShowedErrorText := true
+	Msgbox % ErrorText
+	return
+}
+
 MacroStartTime := A_TickCount ; sleep timer, etc
 LastScreenshot := A_TickCount ; so screenshotinterval doesnt happen on first macroindex
+SendWebhook("MACRO STARTED")
 GoSub, GachaMacro
 SetTimer, GachaMacro, % 1 * 1000
 return
@@ -741,7 +765,7 @@ while ((A_TickCount - ForceFieldStartTime_1) < (ForceFieldWaitTime_Miliseconds))
 	{
 		Temp_ForceFieldWaitCount := ForceFieldWaitCount ; 0
 		ForceFieldDetectionStartTime_2 := A_TickCount
-		while ((A_TickCount - ForceFieldDetectionStartTime_2) < ForceFieldCheckDuration_2_Miliseconds && Temp_ForceFieldWaitCount < ForceFieldCutoff)
+		while ((A_TickCount - ForceFieldDetectionStartTime_2) < ForceFieldCheckDuration_2_Miliseconds && Temp_ForceFieldWaitCount < ForceFieldCutoff_2)
 		{
 			for index, ForceFieldColorID in ForceFieldColors
 			{
@@ -749,15 +773,13 @@ while ((A_TickCount - ForceFieldStartTime_1) < (ForceFieldWaitTime_Miliseconds))
 				if (ErrorLevel = 0) then
 				{
 					Temp_ForceFieldWaitCount++
-					if (Temp_ForceFieldWaitCount >= ForceFieldCutoff) then
-					{
+					if (Temp_ForceFieldWaitCount >= ForceFieldCutoff_2) then
 						break
-					}
 				}
 			}
 		}
 		
-		if (Temp_ForceFieldWaitCount && Temp_ForceFieldWaitCount < ForceFieldCutoff) then ; NO FF
+		if (Temp_ForceFieldWaitCount < ForceFieldCutoff_2) then ; NO FF
 		{
 			MacroForceStop := true
 			UiNavigation("", "Menu")
@@ -850,7 +872,12 @@ return
 
 
 UseChair:
-global ChairSlot
+global ChairSlot, Roblox_W, Roblox_H
+
+MouseMove, % Round(Roblox_W / 2), % Round(Roblox_H /2)
+
+sleep, 25
+
 SendInput, % ChairSlot
 SendInput, {click}
 Loop, 20
