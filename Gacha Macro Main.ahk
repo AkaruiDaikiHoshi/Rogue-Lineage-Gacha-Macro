@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.27")
+CheckForNewVersions("v1.28")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -228,7 +228,7 @@ global ForceFieldCheckDuration_2_Miliseconds := ForceFieldWaitCheckDetection * 1
 global ForceFieldDetection_TopLeftCorner := [780 * ResolutionRatio[1], 370 * ResolutionRatio[2]]
 global ForceFieldDetection_BottomRightCorner := [1140 * ResolutionRatio[1], 760 * ResolutionRatio[2]]
 global ForceFieldDetectionVariation_1 := 20
-global ForceFieldDetectionVariation_2 := 4
+global ForceFieldDetectionVariation_2 := 6
 global ForceFieldCutoff_2 := Round(ForceFieldCutoff / 2)
 global FirstForceFieldDetected := false
 global ForceFieldSecondsLeft := 0
@@ -237,10 +237,8 @@ global ForceFieldMilisecondsLeft := 0
 global GachaGuyColors := ["0xFBA7BD", "0x875445"
 		, "0xF4D8BE", "0xC6B78F"
 		, "0xDB8899", "0xBB7861"]
-global GCGachaGuyColors := ["0xFEAEFF", "0xFFC5FF" ; ; GC meaning glowing chair
-		, "0x940DFF", "0x746BB6"
-		, "0x9967C1", "0x6D3B6B"
-		, "0xBF85C1"]
+		
+global GCGachaGuyColors := ["0x571C18"] ; GC meaning glowing chair
 global GGDO := GachaGuyDetectionOffset ; shorter name
 /*
 global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 860 * ResolutionRatio[1], A_ScreenHeight - GGDO ; Left Section
@@ -257,8 +255,8 @@ global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 780 * ResolutionRatio[1
 
 global GachaGuyCount := 0
 global GachaGuyDetectionVariation := 3 ; 3
-global GCGachaGuyDetectionVariation := 6 ; GC meaning glowing chair
-global GachaGuyCheckDuration := 1
+global GCGachaGuyDetectionVariation := 10 ; GC meaning glowing chair
+global GachaGuyCheckDuration := 5
 global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
 global GachaGuySpinStop := false
 global GGx := 0 ; gacha guy found x
@@ -1156,11 +1154,25 @@ SendWebhook(Message := "", Ping := false, ImagePath := "") {
 }
 
 
+ShowDiscordServer() {
+	global
+	
+	IniRead, DiscordServerShown, % IniFile, % IniFileSection, DiscordServerShown
+	DiscordServerShown := DiscordServerShown != "ERROR" && DiscordServerShown != ""
+	if (!DiscordServerShown) then
+	{
+		Msgbox, 4, Discord Server, Macro Support Server: discord.gg/kMZ2zcWkFM (Copy to clipboard?)
+		IfMsgBox, Yes
+			Clipboard := "discord.gg/kMZ2zcWkFM"
+		IniWrite, 1, % IniFile, % IniFileSection, DiscordServerShown
+		; 1 is also true in ahk
+	}
+}
+
+
 SetUiNavi() {
 	if InStr(A_AppData, "Roaming") then
-	{
 		SplitPath, A_AppData, name, dir, ext, name_no_ext, drive
-	}
 	global RobloxADPath := dir . "\Local\Roblox"
 	Loop, Files, %RobloxADPath%\GlobalBasicSettings*.xml
 	{
@@ -1235,6 +1247,8 @@ CheckForNewVersions(FileVersion) {
 	
 	if (FileVersion != MacroVersion) then
 	{
+		ShowDiscordServer()
+		
 		SplitPath, % A_ScriptFullPath, MacroName
 		
 		if FileExist(A_ScriptDir . "\Download New Versions.ahk") then
@@ -1267,7 +1281,6 @@ CheckForNewVersions(FileVersion) {
 
 
 #If
-
 
 /*
 $f5::
