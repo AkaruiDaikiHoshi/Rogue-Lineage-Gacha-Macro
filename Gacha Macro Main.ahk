@@ -99,7 +99,7 @@ if (PlayerDetectionPath != "Off" && PlayerDetectionPath != "ERROR") then
 
 if (!A_IsAdmin && InputBlock) then
 {
-	Run *RunAs "%A_ScriptFullPath%"
+	Run, *RunAs "%A_AhkPath%" "%A_ScriptFullPath%"
 	ExitApp
 	return
 }
