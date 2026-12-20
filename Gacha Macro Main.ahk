@@ -208,7 +208,7 @@ global TimeGainedOutputText := ""
 global ToolTipCords := [A_ScreenWidth // 1.52, A_ScreenHeight // 1.91, A_ScreenWidth // 1.52, A_ScreenHeight // 2]
 global ScreenshotFilePath := ""
 
-ResolutionRatio := [A_ScreenWidth / 1920, A_ScreenHeight / 1080]
+global ResolutionRatio := [A_ScreenWidth / 1920, A_ScreenHeight / 1080]
 ; ^ since the macro was tested and made in 1920x1080 environments
 
 global PlayerCount := 0
