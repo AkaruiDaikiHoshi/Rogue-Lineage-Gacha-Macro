@@ -703,7 +703,7 @@ WebhookMessage .= "`nScroll Auto Pop: " (ScrollAutoPop ? "On" : "Off")
 WebhookMessage .= "`nPlayer Detection: " PlayerDetectionPath
 WebhookMessage .= "`nDisconnect Detection: " (DisconnectDetection ? "On" : "Off")
 WebhookMessage .= "`nBasic Mode: " (BasicMode ? "On" : "Off")
-WebhookMessage .= "`nClipping Key: " (IsObject(ClippingKey) ? ReadableClippingKey(ClippingKey[1]) : ClippingKey)
+WebhookMessage .= "`nClipping Key: " ClippingKeyText
 WebhookMessage .= "``````"
 SendWebhook(WebhookMessage)
 return
@@ -1685,8 +1685,9 @@ global TimeGainedOutputText := ""
 global ToolTipCords := [A_ScreenWidth // 1.52, A_ScreenHeight // 1.91, A_ScreenWidth // 1.52, A_ScreenHeight // 2]
 global ScreenshotFilePath := ""
 
-ResolutionRatio := [A_ScreenWidth / 1920, A_ScreenHeight / 1080]
+global ResolutionRatio := [A_ScreenWidth / 1920, A_ScreenHeight / 1080]
 ; ^ since the macro was tested and made in 1920x1080 environments
+global ClippingKeyText := (IsObject(ClippingKey) ? ReadableClippingKey(ClippingKey[1]) : (ClippingKey ? ClippingKey : "None"))
 
 global PlayerCount := 0
 global PlayerNameColors := ["0xE9EAE9"] ; , "0xB6B8B5"]
