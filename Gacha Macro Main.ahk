@@ -1587,6 +1587,8 @@ if (ClippingKeyOverride != "ERROR" && ClippingKeyOverride != "") then
 else
 if (HasClippingKey) then
 	ClippingKey := ReadClippingKey()
+else
+	ClippingKey := false ; i could do an empty string but this works
 BasicMode := BasicMode == "On"
 
 if (DisconnectDetection) then ; gets file paths for disconnect screenshots
