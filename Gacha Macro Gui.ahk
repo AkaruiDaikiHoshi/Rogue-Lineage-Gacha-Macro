@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.24")
+CheckForNewVersions("v1.25")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
@@ -26,7 +26,7 @@ ScreenshotsDownloaded := false
 Loop, Files, % A_ScriptDir . "\*.png", FR
 {
 	SplitPath, % A_LoopFilePath, ScreenShotFileName
-	if InStr(ScreenShotFileName, "menu") then
+	if (InStr(ScreenShotFileName, "menu") or InStr(ScreenShotFileName, "scroll")) then
 		ScreenshotsDownloaded := true
 }
 
@@ -99,7 +99,7 @@ global SettingDefaults := {"WebhookURL": ""
 	, "StartHotkey": "f3"
 	, "StopHotkey": "f7"}
 	
-global SettingEasterEggs := {"ErrorIgnore": false
+global SettingEasterEggs := {"BasicMode": false
 	, "DisconnectDetection": "Off"
 	, "ScrollAutoPop": "Off"
 	, "PlayerCountCutoff": 1
@@ -107,7 +107,9 @@ global SettingEasterEggs := {"ErrorIgnore": false
 	, "UINaviKey": "\" ; no longer needed, fixed
 	, "_GuiMainColor": "111111"
 	, "_GuiBorderColor": "E4F0F6"
-	, "_GuiTextColor": "E4F0F6"}
+	, "_GuiTextColor": "E4F0F6"
+	, "ClippingKey": ""
+	, "ClippingKeyOverride": ""}
 
 LoadVariables(SettingDefaults, IniFile, IniFileSection)
 
@@ -198,17 +200,13 @@ for v_Name, v_Value in SettingDefaults
 	IniWrite, % %InpVarName%, % IniFile, % IniFileSection, % v_Name
 	IniRead, t_Value, % IniFile, % IniFileSection, % v_Name
 	if (t_Value != %InpVarName%) then
-	{
 		IniWrite, % %InpVarName%, % IniFile, % IniFileSection, % v_Name
-	}
 }
 
 LoadVariables(SettingDefaults, IniFile, IniFileSection)
 
 if (ScreenshotWebhookURL == "" && WebhookURL != "") then
-{
 	IniWrite, % WebhookURL, % IniFile, % IniFileSection, ScreenshotWebhookURL
-}
 
 LoadVariables(SettingDefaults, IniFile, IniFileSection)
 
@@ -332,6 +330,7 @@ return
 
 ShowSettingDetails:
 Gui, Submit, NoHide
+
 WinGetPos, Gui_X, Gui_Y, , , Main Gui
 Gui, 1:Hide
 sleep, 50
@@ -448,6 +447,30 @@ if (A_GuiControl == "Spell Cutoff") then
 	Gui, %Gui1_Name%:Show, % "NoActivate W" Gui_Width " H" Gui_Height " X" Gui_XPos " Y" Gui_YPos, Main Gui
 	return
 }
+else
+if (A_GuiControl == "Show Clipping Key Format") then
+{
+	ClippingKeyFormat := "This is how to CORRECTLY format the clipping key"
+	ClippingKeyFormat .= " so the macro can read it properly."
+	ClippingKeyFormat .= " If there is an error, open Gacha Macro Gui (this macro) in an app like notepad"
+	ClippingKeyFormat .= ", control f and search for ""ClippingKeyOverride""."
+	ClippingKeyFormat .= " Make sure to put it in ahk hotkey format."
+	ClippingKeyFormat .= " Example: Alt + F10 would be ""!F10""."
+	ClippingKeyFormat .= "`nShift: Shift"
+	ClippingKeyFormat .= "`nControl: CTRL"
+	ClippingKeyFormat .= "`nWindows Key: WIN"
+	ClippingKeyFormat .= "`nAlt: Alt"
+	ClippingKeyFormat .= "`nCapslock: Capslock"
+	ClippingKeyFormat .= "`nTab: Tab"
+	ClippingKeyFormat .= "`nFunction Keys: FNum, Example: F10"
+	ClippingKeyFormat .= "`nFor more than one key put "" + "" inbetween the keys."
+	ClippingKeyFormat .= "`nExample: ""Control + Shift + P""."
+	Msgbox % ClippingKeyFormat
+	
+	sleep, 200
+	Gui, %Gui1_Name%:Show, % "NoActivate W" Gui_Width " H" Gui1_Height " X" Gui_X " Y" Gui_Y, Main Gui
+	return
+}
 
 sleep, 200
 Gui, %Gui1_Name%:Show, % "NoActivate W" Gui_Width " H" Gui1_Height + Gui2_Height " X" Gui_X " Y" Gui_Y, Main Gui
@@ -492,6 +515,12 @@ UpdateEasterEggSettings:
 global SettingEasterEggs, IniFile, IniFileSection
 Gui, Submit, NoHide
 
+if (A_GuiControl == "ClippingKeySaveInput") then
+	sleep, 3000
+
+if (ClippingKeyOverride != "") then
+	IniWrite, % ClippingKeyOverride, % IniFile, % IniFileSection, ClippingKeyOverride
+
 for v_Name, v_Value in SettingEasterEggs
 {
 	InpVarName := v_Name . "SaveInput"
@@ -499,9 +528,7 @@ for v_Name, v_Value in SettingEasterEggs
 	Gui, Submit, NoHide
 	IniRead, t_Value, % IniFile, % IniFileSection, % v_Name
 	if (t_Value != %InpVarName%) then
-	{
 		IniWrite, % %InpVarName%, % IniFile, % IniFileSection, % v_Name
-	}
 }
 
 LoadVariables(SettingDefaults, IniFile, IniFileSection)
@@ -533,17 +560,23 @@ CreateGui() {
 	Gui_YPos := (A_ScreenHeight // 2) - (Gui_Height // 2) ; (A_ScreenHeight // 2) - (Gui_Height // 2)
 	Gui_Expanded := false
 	
-	if (_GuiMainColor == "ERROR") then
+	if (_GuiMainColor == "ERROR" or _GuiMainColor == "") then
 		_GuiMainColor := "111111"
 	GuiMainColor := _GuiMainColor
+	if (GuiMainColor == "ERROR" or GuiMainColor == "") then
+		GuiMainColor := "111111"
 	
-	if (_GuiBorderColor == "ERROR") then
+	if (_GuiBorderColor == "ERROR" or _GuiBorderColor == "") then
 		_GuiBorderColor := "E4F0F6"
 	GuiBorderColor := _GuiBorderColor
+	if (GuiBorderColor == "ERROR" or GuiBorderColor == "") then
+		GuiBorderColor := "E4F0F6"
 	
-	if (_GuiTextColor == "ERROR") then
+	if (_GuiTextColor == "ERROR" or _GuiTextColor == "") then
 		_GuiTextColor := "E4F0F6"
 	GuiTextColor := _GuiTextColor
+	if (GuiTextColor == "ERROR" or GuiTextColor == "") then
+		GuiTextColor := "E4F0F6"
 	
 	GuiLinkColor := "5694EA"
 	GuiFont := "MS Sans Serif"
@@ -829,7 +862,7 @@ CreateGui2() {
 	
 	Gui2_Name := 2
 	Gui_Width2 := 400
-	Gui_Height2 := 300
+	Gui_Height2 := 320
 	Gui_XPos2 := (Gui_X + (Gui_W // 2) - (Gui_Width2 // 2)) ; (A_ScreenWidth // 2) - (Gui_Width2 // 2)
 	Gui_YPos2 := Gui_Y + Gui_H
 	
@@ -856,6 +889,9 @@ CreateGui2() {
 	Gui, %Gui2_Name%:Add, Text, x10 y130, Gui Main Color
 	Gui, %Gui2_Name%:Add, Text, x10 y160, Gui Border Color
 	Gui, %Gui2_Name%:Add, Text, x10 y190, Gui Text Color
+	Gui, %Gui2_Name%:Add, Text, x10 y220, Basic Mode
+	Gui, %Gui2_Name%:Add, Text, x10 y250, Clipping Key
+	Gui, %Gui2_Name%:Add, Button, x10 y280 gShowSettingDetails, Show Clipping Key Format
 	
 	if (ScrollAutoPop == "On") then
 		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vScrollAutoPopSaveInput x110 y7 w40, % "Off|On||"
@@ -882,13 +918,6 @@ CreateGui2() {
 	else
 		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vPlayerCountCutoffSaveInput Number x130 y37 w40 h25, % SettingEasterEggs["PlayerCountCutoff"]
 	
-	/*
-	if (UINaviKey != "ERROR") then
-		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vUINaviKeySaveInput x90 y127 w40 h25, % UINaviKey
-	else
-		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vUINaviKeySaveInput x90 y127 w40 h25, \
-	*/
-	
 	if (GuiMainColor != 1) then
 		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiMainColorSaveInput x125 y127 w60 h25, % GuiMainColor
 	else
@@ -903,6 +932,16 @@ CreateGui2() {
 		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiTextColorSaveInput x125 y187 w60 h25, % GuiTextColor
 	else
 		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings v_GuiTextColorSaveInput x125 y187 w60 h25, % SettingEasterEggs["_GuiTextColor"]
+	
+	if (BasicMode == "On") then
+		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vBasicModeSaveInput x90 y217 w40, % "Off|On||"
+	else
+		Gui, %Gui2_Name%:Add, DropDownList, gUpdateEasterEggSettings vBasicModeSaveInput x90 y217 w40, % "Off||On"
+	
+	if (ClippingKey != "ERROR") then
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vClippingKeySaveInput x100 y247 w120 h25, % ClippingKey
+	else
+		Gui, %Gui2_Name%:Add, Edit, gUpdateEasterEggSettings vClippingKeySaveInput x100 y247 w120 h25, 
 	
 	Gui, %Gui2_Name%:+AlwaysOnTop +ToolWindow -Caption
 	Gui, %Gui2_Name%:Show, % "NoActivate W" Gui_Width2 " H" Gui_Height2 " X" Gui_XPos2 " Y" Gui_YPos2, Easter Egg Gui
@@ -951,6 +990,13 @@ LoadVariables(ByRef SettingDefaults, ByRef IniFile, ByRef IniFileSection) {
 }
 
 
+ShowDiscordServer() {
+	global
+	Clipboard := "discord.gg/kMZ2zcWkFM"
+	Msgbox, Macro Support Server: discord.gg/kMZ2zcWkFM (Copied to clipboard)
+}
+
+
 CheckForNewVersions(FileVersion) {
 	MacroVersionsLink := "https://raw.githubusercontent.com/AkaruiDaikiHoshi/Rogue-Lineage-Gacha-Macro/refs/heads/Gacha-Macro/Gacha%20Macro%20Version.txt"
 	whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
@@ -964,9 +1010,13 @@ CheckForNewVersions(FileVersion) {
 		
 	if RegExMatch(MacroVersions, "Gui Version: (v\d+\.\d+)", match) then
 		GuiVersion := match1
+		
+	; This is the gui
 	
 	if (FileVersion != GuiVersion) then
 	{
+		ShowDiscordServer()
+		
 		SplitPath, % A_ScriptFullPath, MacroName
 		
 		if FileExist(A_ScriptDir . "\Download New Versions.ahk") then
