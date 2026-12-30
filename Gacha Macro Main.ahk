@@ -164,7 +164,7 @@ while ((A_TickCount - GachaGuyDetectionStartTime) < (GachaGuyCheckDuration_Milis
 			Cords := GachaGuyDetectionSections ; makes it so that the pixel search doesnt go too far
 			if (GSi == 1 or GSi == 5 or GSi == 9 or GSi == 13) then
 			{
-				PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GachaGuyColorID, % GachaGuyDetectionVariation, Fast
+				PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GachaGuyColorID, % GachaGuyDetectionVariation + A_Index, Fast
 				if (ErrorLevel == 0) then
 				{
 					GGFoundX := GGx
@@ -212,7 +212,7 @@ if (GachaGuyCount <= 0) then ; no gacha guy from above
 				Cords := GachaGuyDetectionSections ; makes it so that the pixel search doesnt go too far
 				if (GSi == 1 or GSi == 5 or GSi == 9 or GSi == 13) then
 				{
-					PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GCGachaGuyColorID, % GCGachaGuyDetectionVariation, Fast
+					PixelSearch, GGx, GGy, % Cords[GSi], % Cords[GSi + 1], % Cords[GSi + 2], % Cords[GSi + 3], % GCGachaGuyColorID, % GCGachaGuyDetectionVariation + A_Index, Fast
 					if (ErrorLevel == 0) then
 					{
 						GGFoundX := GGx
@@ -1352,7 +1352,7 @@ global GachaGuyDetectionSections := [0 + GGDO, 0 + GGDO, 780 * ResolutionRatio[1
         , 0 + GGDO, 760 * ResolutionRatio[2], A_ScreenWidth - GGDO, A_ScreenHeight - GGDO] ; Bottom Section
 
 global GachaGuyCount := 0
-global GachaGuyDetectionVariation := 6 ; 3
+global GachaGuyDetectionVariation := 1 ; 3
 global GCGachaGuyDetectionVariation := 10 ; GC meaning glowing chair
 global GachaGuyCheckDuration := 20
 global GachaGuyCheckDuration_Miliseconds := GachaGuyCheckDuration * 1000
