@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.25")
+CheckForNewVersions("v1.26")
 
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
@@ -517,6 +517,8 @@ Gui, Submit, NoHide
 
 if (A_GuiControl == "ClippingKeySaveInput") then
 	sleep, 3000
+
+ClippingKeySaveInput := Trim(ClippingKeySaveInput)
 
 if (ClippingKeyOverride != "") then
 	IniWrite, % ClippingKeyOverride, % IniFile, % IniFileSection, ClippingKeyOverride
