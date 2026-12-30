@@ -1,4 +1,4 @@
-CheckForNewVersions("v1.29")
+CheckForNewVersions("v1.30")
 
 #IfWinActive, ahk_exe RobloxPlayerBeta.exe
 #SingleInstance Force
@@ -57,12 +57,13 @@ StartGachaMacro:
 GoSub, CheckForGui
 
 MacroOn := true
+MacroStarted := A_TickCount
 WinGet, RobloxID, ID, A
 WinGetPos, Roblox_X, Roblox_Y, Roblox_W, Roblox_H, ahk_id %RobloxID%
-MatchComputerRes := A_ScreenWidth == 1920 and A_ScreenHeight == 1080
-MatchRobloxRes := Roblox_X == 0 and Roblox_Y == 0 and Roblox_W == A_ScreenWidth and Roblox_H == A_ScreenHeight and MatchComputerRes
-GoodToRun := MatchComputerRes and MatchRobloxRes
-if (!GoodToRun and !ShowedErrorText) then
+MatchComputerRes := A_ScreenWidth == 1920 && A_ScreenHeight == 1080
+MatchRobloxRes := Roblox_X == 0 && Roblox_Y == 0 && Roblox_W == A_ScreenWidth && Roblox_H == A_ScreenHeight && MatchComputerRes
+GoodToRun := MatchComputerRes && MatchRobloxRes
+if (!GoodToRun && !ShowedErrorText) then
 {
 	ErrorText := ""
 	if (!MatchComputerRes) then
@@ -147,12 +148,6 @@ GoSub, ResetCameraAngle
 
 sleep, 2000 ; No more motion from resetting camera
 
-/*
-GoSub, ForceFieldBGDetection
-SetTimer, ForceFieldBGDetection, % ForceFieldBGCheckInterval * 1000
-GoSub, PlayerBGSearch
-SetTimer, PlayerBGSearch, % PlayerNameBGCheckInterval * 1000
-*/
 GoSub, BGChecks
 SetTimer, BGChecks, % BGCheckInterval * 1000
 
@@ -433,8 +428,14 @@ if (TimeGainedToolTip && PlayerDetectionPath != "Stop" && PlayerDetectionPath !=
 }
 
 ForceFieldMilisecondsLeft := ForceFieldWaitTime_Miliseconds - (A_TickCount - ForceFieldStartTime_1)
-while ((A_TickCount - LastScreenshot) + ForceFieldSecondsLeft - ScreenshotWaitOffset >= ScreenshotInterval_Miliseconds)
-	sleep, 1000
+while ((A_TickCount - LastScreenshot) + ForceFieldMilisecondsLeft - ScreenshotWaitOffsetTime > ScreenshotInterval_Miliseconds)
+{
+	ForceFieldMilisecondsLeft := ForceFieldWaitTime_Miliseconds - (A_TickCount - ForceFieldStartTime_1)
+	ScreenshotWaitOffsetTime := ScreenshotWaitOffset + (1 * 1000 * A_Index) - (1 * 1000)
+	sleep, 1 * 1000
+	if (ForceFieldStartTime_1 && (A_TickCount - ForceFieldStartTime_1) > ForceFieldWaitTime_Miliseconds) then
+		break
+}
 
 if ((A_TickCount - LastScreenshot) >= ScreenshotInterval_Miliseconds) then
 {
@@ -447,62 +448,19 @@ if ((A_TickCount - LastScreenshot) >= ScreenshotInterval_Miliseconds) then
 	while (!FileExist(ScreenshotIntervalFilePath) && (A_TickCount - LastScreenshot) <= 1 * 1000)
 		sleep, 100
 	
-	SendWebhook("SCREENSHOT INTERVAL`nMACRO INDEX: " MacroIndex, false, ScreenshotIntervalFilePath)
+	if FileExist(ScreenshotIntervalFilePath) then
+		SendWebhook("SCREENSHOT INTERVAL`nMACRO INDEX: " MacroIndex, false, ScreenshotIntervalFilePath)
+	else
+		SendWebhook("SCREENSHOT INTERVAL FAILED`nMACRO INDEX: " MacroIndex, false)
 }
 
 GoSub, TurnOffInputBlock
 
-while ((A_TickCount - ForceFieldStartTime_1) < (ForceFieldWaitTime_Miliseconds) && !MacroForceStop)
+while ((A_TickCount - ForceFieldStartTime_1) < ForceFieldWaitTime_Miliseconds)
 {
-	if (ForceFieldWaitDetection) then
-	{
-		Temp_ForceFieldWaitCount := ForceFieldWaitCount ; 0
-		ForceFieldDetectionStartTime_2 := A_TickCount
-		while ((A_TickCount - ForceFieldDetectionStartTime_2) < ForceFieldCheckDuration_2_Miliseconds && Temp_ForceFieldWaitCount < ForceFieldCutoff_2)
-		{
-			for index, ForceFieldColorID in ForceFieldColors
-			{
-				PixelSearch, FFx, FFy, % ForceFieldDetection_TopLeftCorner[1], % ForceFieldDetection_TopLeftCorner[2], % ForceFieldDetection_BottomRightCorner[1], % ForceFieldDetection_BottomRightCorner[2], % ForceFieldColorID, % ForceFieldDetectionVariation_2, Fast
-				if (ErrorLevel = 0) then
-				{
-					Temp_ForceFieldWaitCount++
-					if (Temp_ForceFieldWaitCount >= ForceFieldCutoff_2) then
-						break
-				}
-			}
-		}
-		
-		if (Temp_ForceFieldWaitCount < ForceFieldCutoff_2) then ; NO FF
-		{
-			SetTimer, ActivateClippingKey, -5000
-			
-			MacroForceStop := true
-			
-			GoSub, TurnOffInputBlock
-			
-			UiNavigation("", "Menu")
-			
-			WebhookMessage := "NO FORCE FIELD`nFORCE FIELD COUNT: " Temp_ForceFieldWaitCount
-			WebhookMessage .= "`nMACRO INDEX: " MacroIndex
-			WebhookMessage .= "``````INFORMATION:`nDuring Force Field Wait`nDid not detect force field at first (Duration)`nOr`nDid not capture enough force field pixels (Cutoff)``````"
-			SendWebhook(WebhookMessage)
-			
-			sleep, % DelayBetweenMenuSpawn * 1000
-			SetTimer, GachaMacro, Off
-			SetTimer, GachaMacro, % 1 * 1000
-			return
-		}
-	}
-	
 	if (DisconnectDetection) then
 	{
 		if (DisconnectSearch()) then
-			return
-	}
-	
-	if (PlayerDetectionPath != "ERROR" && PlayerDetectionPath != "" && PlayerDetectionPath != "Off") then
-	{
-		if (PlayerSearch()) then
 			return
 	}
 	
@@ -511,6 +469,9 @@ while ((A_TickCount - ForceFieldStartTime_1) < (ForceFieldWaitTime_Miliseconds) 
 		ForceFieldSecondsLeft := Round((ForceFieldWaitTime_Miliseconds - (A_TickCount - ForceFieldStartTime_1)) / 1000)
 		ToolTip, % "Waiting: " ForceFieldSecondsLeft " seconds...", % ToolTipCords[3], % ToolTipCords[4], 2
 	}
+	
+	if (ForceFieldStartTime_1 && (A_TickCount - ForceFieldStartTime_1) > ForceFieldWaitTime_Miliseconds) then
+		break
 }
 
 GoSub, TurnOffInputBlock
@@ -519,6 +480,14 @@ WinActivate, ahk_id %RobloxID%
 
 ToolTip, , , , 2 ; removes the tooltip
 TimeGained := TimeGained + (A_TickCount - ForceFieldStartTime_1)
+DaysGainedInterval := DaysGainedInterval + (A_TickCount - ForceFieldStartTime_1)
+if (DaysGainedInterval > Day_Miliseconds) then
+{
+	DaysGained++
+	DaysGainedInterval := 0
+	WebhookMessage := "Gained " DaysGained " day(s) since macro start"
+	SendWebhook(WebhookMessage)
+}
 
 if (TimeGainedToolTip) then
 {
@@ -527,8 +496,6 @@ if (TimeGainedToolTip) then
 	ToolTip, % TimeGainedOutputText, % ToolTipCords[1], % ToolTipCords[2], 1
 }
 
-;SetTimer, ForceFieldBGDetection, Off
-;SetTimer, PlayerBGSearch, Off
 SetTimer, BGChecks, Off
 
 UiNavigation("", "Menu")
@@ -677,6 +644,7 @@ ResetVariables() {
 	GachaGuySpinStop := false
 	Temp_ForceFieldWaitCount := 0
 	PixelOffsetCords := []
+	PlayerNameDetectionToggle := true
 }
 
 
@@ -710,13 +678,6 @@ return
 
 
 BGChecks:
-if (ForceFieldStartTime_1 && (A_TickCount - ForceFieldStartTime_1) > ForceFieldWaitTime_Miliseconds) then
-{
-	UiNavigation("", "Menu")
-	SetTimer, BGChecks, Off
-	return
-}
-
 FFDTLC := ForceFieldDetection_TopLeftCorner
 FFDBRC := ForceFieldDetection_BottomRightCorner
 
@@ -755,10 +716,11 @@ if (Temp_ForceFieldBGCount < ForceFieldBGCutoff) then ; NO FF
 	
 	SetTimer, BGChecks, Off
 	SetTimer, GachaMacro, Off
+	SetTimer, GachaMacro, % 1 * 1000
 	return
 }
 
-if (PlayerDetectionPath != "Stop" && PlayerDetectionPath != "Hop") then
+if ((PlayerDetectionPath != "Stop" && PlayerDetectionPath != "Hop") or !PlayerNameDetectionToggle) then
 	return
 
 PlayerCount := 0
@@ -817,189 +779,6 @@ if (PlayerCount >= PlayerCountCutoff) then
 	WebhookMessage .= "`nPLAYER CORDS: " Plx ", " Ply
 	WebhookMessage .= "`nQUADRANT: " InQuadrant "`n``````"
 	SendWebhook(WebhookMessage)
-	
-	SetTimer, PlayerBGSearch, Off
-	
-	if (PlayerDetectionPath == "Stop") then
-	{
-		MacroForceStop := true
-		
-		SetTimer, GachaMacro, % 1 * 1000
-		return
-	}
-	else
-	if (PlayerDetectionPath == "Hop") then
-	{
-		sleep, % 10 * 1000
-		send, % UiNaviKey
-		sleep, 25
-		send, {down}
-		sleep, 25
-		send, {down}
-		sleep, 25
-		send, {enter}
-		sleep, 25
-		send, % UiNaviKey
-		
-		sleep, 25
-		
-		send, % UiNaviKey
-		sleep, 25
-		send, {right}
-		sleep, 25
-		send, {right}
-		sleep, 25
-		send, {enter}
-		sleep, 25
-		send, % UiNaviKey
-		
-		sleep, 25
-		
-		send, % UiNaviKey
-		sleep, 25
-		send, {down}
-		sleep, 25
-		send, {down}
-		sleep, 25
-		Loop, 3
-		{
-			send, {down}
-			sleep, 25
-		}
-		send, {enter}
-		sleep, 25
-		send, % UiNaviKey
-		sleep, % 20 * 1000
-		
-		SetTimer, GachaMacro, % 1 * 1000
-	}
-}
-return
-
-
-ForceFieldBGDetection:
-if (ForceFieldStartTime_1 && (A_TickCount - ForceFieldStartTime_1) > ForceFieldWaitTime_Miliseconds) then
-{
-	UiNavigation("", "Menu")
-	SetTimer, ForceFieldBGDetection, Off
-	return
-}
-
-FFDTLC := ForceFieldDetection_TopLeftCorner
-FFDBRC := ForceFieldDetection_BottomRightCorner
-
-Temp_ForceFieldBGCount := ForceFieldBGCount ; 0
-ForceFieldBGDetectionStartTime := A_TickCount
-while ((A_TickCount - ForceFieldBGDetectionStartTime) < ForceFieldBGCheckDuration_Miliseconds && Temp_ForceFieldBGCount < ForceFieldBGCutoff)
-{
-	for index, ForceFieldColorID in ForceFieldColors
-	{
-		PixelSearch, FFx, FFy, % FFDTLC[1], % FFDTLC[2], % FFDBRC[1], % FFDBRC[2], % ForceFieldColorID, % ForceFieldBGDetectionVariation, Fast
-		if (ErrorLevel = 0) then
-		{
-			Temp_ForceFieldBGCount++
-			if (Temp_ForceFieldBGCount >= ForceFieldBGCutoff) then
-				break
-		}
-	}
-}
-
-if (Temp_ForceFieldBGCount < ForceFieldBGCutoff) then ; NO FF
-{
-	SetTimer, ActivateClippingKey, -5000
-	
-	MacroForceStop := true
-	
-	GoSub, TurnOffInputBlock
-	
-	UiNavigation("", "Menu")
-	
-	WebhookMessage := "NO FORCE FIELD`nFORCE FIELD COUNT: " ForceFieldBGCount
-	WebhookMessage .= "`nMACRO INDEX: " MacroIndex
-	WebhookMessage .= "``````INFORMATION:`nDuring Force Field Background`n"
-	WebhookMessage .= "Did not detect force field at first (Duration)`nOr`n"
-	WebhookMessage .= "Did not capture enough force field pixels (Cutoff)``````"
-	SendWebhook(WebhookMessage)
-	
-	SetTimer, ForceFieldBGDetection, Off
-	SetTimer, GachaMacro, Off
-	return
-}
-return
-
-
-PlayerBGSearch:
-if (ForceFieldStartTime_1 && (A_TickCount - ForceFieldStartTime_1) > ForceFieldWaitTime_Miliseconds) then
-{
-	UiNavigation("", "Menu")
-	SetTimer, PlayerBGSearch, Off
-	return
-}
-
-if (PlayerDetectionPath != "Stop" or PlayerDetectionPath != "Hop") then
-{
-	SetTimer, PlayerBGSearch, Off
-	return
-}
-
-PlayerCount := 0
-
-for index, value in PlayerNameColors
-{
-	for PSi, Cords in PlayerSearchDetectionSections ; im using this so it doesnt detect ff
-	{
-		Cords := PlayerSearchDetectionSections ; makes it so that the pixel search doesnt go too far
-		if (PSi == 1 or PSi == 5 or PSi == 9 or PSi == 13) then
-		{
-			PixelSearch, Plx, Ply, % Cords[PSi], % Cords[PSi + 1], % Cords[PSi + 2], % Cords[PSi + 3], % value, % PlayerNameDetectionVariation, Fast
-			if (ErrorLevel == 0) then
-				PlayerCount++
-		}
-		
-		if (PlayerCount >= PlayerCountCutoff) then
-			break
-	}
-	
-	if (PlayerCount >= PlayerCountCutoff) then
-		break
-}
-
-if (PlayerCount >= PlayerCountCutoff) then
-{
-	GoSub, TurnOffInputBlock
-	
-	UiNavigation("", "Menu")
-	
-	SetTimer, ActivateClippingKey, -5000
-	SetTimer, GachaMacro, Off
-	
-	Quadrants := [0, 0, A_ScreenWidth // 2, A_ScreenHeight // 2
-		, A_ScreenWidth // 2, 0, A_ScreenWidth, A_ScreenHeight // 2
-		, A_ScreenWidth // 2, A_ScreenHeight // 2, A_ScreenWidth, A_ScreenHeight
-		, 0, A_ScreenHeight // 2, A_ScreenWidth // 2, A_ScreenHeight]
-		
-	InQuadrant := ""
-	if Plx between % Quadrants[1] and % Quadrants[3] ; left half
-	{
-		if Ply between % Quadrants[2] and % Quadrants[4] ; top half
-			InQuadrant := "FIRST QUADRANT"
-		else ; bottom half
-			InQuadrant := "FOURTH QUADRANT"
-	}
-	else ; right half
-	{
-		if Ply between % Quadrants[2] and % Quadrants[4] ; top half
-			InQuadrant := "SECOND QUADRANT"
-		else ; bottom half
-			InQuadrant := "THIRD QUADRANT"
-	}
-		
-	WebhookMessage := "DETECTED PLAYER``````DETECTION PATH: " PlayerDetectionPath
-	WebhookMessage .= "`nPLAYER CORDS: " Plx ", " Ply
-	WebhookMessage .= "`nQUADRANT: " InQuadrant "`n``````"
-	SendWebhook(WebhookMessage)
-	
-	SetTimer, PlayerBGSearch, Off
 	
 	if (PlayerDetectionPath == "Stop") then
 	{
@@ -1106,7 +885,8 @@ return
 
 
 GachaGuyCaptchaDialogue:
-global UiNaviKey
+
+PlayerNameDetectionToggle := false
 
 send % UiNaviKey ; captcha
 sleep, 25
@@ -1134,10 +914,10 @@ Loop, 2
 	send {enter}
 	sleep, 25
 	send % UiNaviKey
-	sleep, 1000
+	sleep, 2000
 }
 
-sleep, 5000
+sleep, 4000
 
 send % UiNaviKey ; second diagloue
 sleep, 25
@@ -1153,6 +933,8 @@ sleep, 25
 send {enter}
 sleep, 25
 send % UiNaviKey
+
+PlayerNameDetectionToggle := true
 return
 
 
@@ -1215,165 +997,6 @@ UiNavigation(Direction := "", IsMenu := "") {
 		sleep, 25
 		send, % UiNaviKey
 	}
-}
-
-
-/*
-BoughtScrollSearch:
-if !FileExist(BoughtScrollFilePath) then
-{
-	SetTimer, BoughtScrollSearch, Off
-	return
-}
-
-BSTLC := BoughtScroll_TopLeftCorner
-BSBRC := BoughtScroll_BottomRightCorner
-BSDV := BoughtScrollDetectionVariation
-
-ImageSearch, BSx, BSy, % BSTLC[1], % BSTLC[2], % BSBRC[1], % BSBRC[2], % "*" BSDV " " BoughtScrollFilePath
-if (ErrorLevel == 0) then
-{
-	ScrollsBought++
-	SendWebhook("Bought Scroll`nScrolls Bought Count: " ScrollsBought)
-	SetTimer, BoughtScrollSearch, Off
-	return
-}
-return
-*/
-
-
-PlayerSearch() {
-	global
-	
-	PlayerCount := 0
-	
-	for index, value in PlayerNameColors
-	{
-		for PSi, Cords in PlayerSearchDetectionSections ; im using this so it doesnt detect ff
-		{
-			Cords := PlayerSearchDetectionSections ; makes it so that the pixel search doesnt go too far
-			if (PSi == 1 or PSi == 5 or PSi == 9 or PSi == 13) then
-			{
-				PixelSearch, Plx, Ply, % Cords[PSi], % Cords[PSi + 1], % Cords[PSi + 2], % Cords[PSi + 3], % value, % PlayerNameDetectionVariation, Fast
-				if (ErrorLevel == 0) then
-					PlayerCount++
-			}
-			
-			if (PlayerCount >= PlayerCountCutoff) then
-				break
-		}
-		
-		if (PlayerCount >= PlayerCountCutoff) then
-			break
-	}
-	
-	if (PlayerCount >= PlayerCountCutoff) then
-	{
-		GoSub, TurnOffInputBlock
-		
-		UiNavigation("", "Menu")
-		
-		SetTimer, ActivateClippingKey, -5000
-		SetTimer, GachaMacro, Off
-		
-		if (PlayerDetectionPath == "Stop") then
-		{
-			MacroForceStop := true
-			Quadrants := [0, 0, A_ScreenWidth // 2, A_ScreenHeight // 2
-				, A_ScreenWidth // 2, 0, A_ScreenWidth, A_ScreenHeight // 2
-				, A_ScreenWidth // 2, A_ScreenHeight // 2, A_ScreenWidth, A_ScreenHeight
-				, 0, A_ScreenHeight // 2, A_ScreenWidth // 2, A_ScreenHeight]
-				
-			InQuadrant := ""
-			if Plx between % Quadrants[1] and % Quadrants[3] ; left half
-				if Ply between % Quadrants[2] and % Quadrants[4] ; top half
-					InQuadrant := "FIRST QUADRANT"
-				else ; bottom half
-					InQuadrant := "FOURTH QUADRANT"
-			else ; right half
-				if Ply between % Quadrants[2] and % Quadrants[4] ; top half
-					InQuadrant := "SECOND QUADRANT"
-				else ; bottom half
-					InQuadrant := "THIRD QUADRANT"
-			
-			WebhookMessage := "DETECTED PLAYER``````DETECTION PATH: " PlayerDetectionPath
-			WebhookMessage .= "`nPLAYER CORDS: " Plx ", " Ply
-			WebhookMessage .= "`nQUADRANT: " InQuadrant "`n``````"
-			SendWebhook(WebhookMessage)
-			return true
-		}
-		else
-		if (PlayerDetectionPath == "Hop") then
-		{
-			Quadrants := [0, 0, A_ScreenWidth // 2, A_ScreenHeight // 2
-				, A_ScreenWidth // 2, 0, A_ScreenWidth, A_ScreenHeight // 2
-				, A_ScreenWidth // 2, A_ScreenHeight // 2, A_ScreenWidth, A_ScreenHeight
-				, 0, A_ScreenHeight // 2, A_ScreenWidth // 2, A_ScreenHeight]
-				
-			InQuadrant := ""
-			if Plx between % Quadrants[1] and % Quadrants[3] ; left half
-				if Ply between % Quadrants[2] and % Quadrants[4] ; top half
-					InQuadrant := "FIRST QUADRANT"
-				else ; bottom half
-					InQuadrant := "FOURTH QUADRANT"
-			else ; right half
-				if Ply between % Quadrants[2] and % Quadrants[4] ; top half
-					InQuadrant := "SECOND QUADRANT"
-				else ; bottom half
-					InQuadrant := "THIRD QUADRANT"
-			
-			WebhookMessage := "DETECTED PLAYER`nDETECTION PATH: PlayerDetectionPath"
-			WebhookMessage .= "`nPLAYER CORDS: " Plx ", " Ply
-			WebhookMessage .= "`nQUADRANT: " InQuadrant
-			SendWebhook(WebhookMessage)
-		
-			sleep, % 10 * 1000
-			send, % UiNaviKey
-			sleep, 25
-			send, {down}
-			sleep, 25
-			send, {down}
-			sleep, 25
-			send, {enter}
-			sleep, 25
-			send, % UiNaviKey
-			
-			sleep, 25
-			
-			send, % UiNaviKey
-			sleep, 25
-			send, {right}
-			sleep, 25
-			send, {right}
-			sleep, 25
-			send, {enter}
-			sleep, 25
-			send, % UiNaviKey
-			
-			sleep, 25
-			
-			send, % UiNaviKey
-			sleep, 25
-			send, {down}
-			sleep, 25
-			send, {down}
-			sleep, 25
-			Loop, 3
-			{
-				send, {down}
-				sleep, 25
-			}
-			send, {enter}
-			sleep, 25
-			send, % UiNaviKey
-			sleep, % 20 * 1000
-			
-			SetTimer, GachaMacro, % 1 * 1000
-			return true
-		}
-	}
-	else
-		return false
 }
 
 
@@ -1549,9 +1172,14 @@ if (StartHotkey != "ERROR" && StartHotkey != "" && StopHotkey != "ERROR" && Stop
 	
 	if (StartHotkeyError == 2) then
 		Msgbox, % "START hotkey is not supported, please pick a different one."
-	else
 	if (StopHotkeyError == 2) then
 		Msgbox, % "STOP hotkey is not supported, please pick a different one."
+}
+else
+{
+	HotkeyErrorMessage := "There is either no START hotkey or no STOP hotkey."
+	HotkeyErrorMessage .= "`nPlease open the gui and reset them."
+	Msgbox, % HotkeyErrorMessage
 }
 
 if (ChairSlot == "ERROR" or ChairSlot == "") then
@@ -1577,19 +1205,19 @@ global HasPercCutoff := PercCutoff == "On"
 global DisconnectDetection := DisconnectDetection == "On"
 global ScrollAutoPop := ScrollAutoPop == "On"
 if (PlayerCountCutoff == "ERROR") then
-	PlayerCountCutoff := 1
+	global PlayerCountCutoff := 1
 global PlayerDetectionStop := false
 if (PlayerDetectionPath != "Off" && PlayerDetectionPath != "ERROR") then
-	PlayerDetectionStop := PlayerDetectionPath == "Stop"
+	global PlayerDetectionStop := PlayerDetectionPath == "Stop"
 global HasClippingKey := ClippingKey != "ERROR" && ClippingKey != ""
 if (ClippingKeyOverride != "ERROR" && ClippingKeyOverride != "") then
-	ClippingKey := ReadClippingKeyOverride()
+	global ClippingKey := ReadClippingKeyOverride()
 else
 if (HasClippingKey) then
-	ClippingKey := ReadClippingKey()
+	global ClippingKey := ReadClippingKey()
 else
-	ClippingKey := false ; i could do an empty string but this works
-BasicMode := BasicMode == "On"
+	global ClippingKey := false ; i could do an empty string but this works
+global BasicMode := BasicMode == "On"
 
 if (DisconnectDetection) then ; gets file paths for disconnect screenshots
 {
@@ -1648,19 +1276,6 @@ Loop, Files, % A_ScriptDir . "\*.png", FR
 for ScrollIndex, ScrollName in ScrollNames
 	%ScrollName%Found := false
 
-/*
-global BoughtScrollFilePath := A_ScriptDir . "\OtherScreenshots\boughtscroll.png"
-Loop, Files, % A_ScriptDir . "\*.png", FR
-{
-	SplitPath, A_LoopFilePath, name, dir, ext, name_no_ext, drive
-	if !FileExist(BoughtScrollFilePath) then
-	{
-		if InStr(name_no_ext, "bought") then
-			BoughtScrollFilePath := A_LoopFilePath
-	}
-}
-*/
-
 global GlobalDisconnectDetectionVariation := 40
 global OkDetectionVariation := 40
 global ReconnectDetectionVariation := 40
@@ -1668,6 +1283,7 @@ global ReconnectDetectionVariation := 40
 global WebhookMessage := ""
 
 global MacroOn := false
+global MacroStarted := 0
 global MacroIndex := 0 ; how many times it has looped
 global MacroStartTime := 0
 global MacroForceStop := false
@@ -1681,6 +1297,9 @@ global ShowedErrorText := false
 global DelayBetweenMenuSpawn := 10 ; 10 seconds
 global SleepTimer_Miliseconds := SleepTimer * 1000
 global TimeGained := 0
+global DaysGained := 0
+global DaysGainedInterval := 0
+global Day_Miliseconds := 30 * 1000 * 60
 global TimeGainedOutputText := ""
 global ToolTipCords := [A_ScreenWidth // 1.52, A_ScreenHeight // 1.91, A_ScreenWidth // 1.52, A_ScreenHeight // 2]
 global ScreenshotFilePath := ""
@@ -1693,6 +1312,7 @@ global PlayerCount := 0
 global PlayerNameColors := ["0xE9EAE9"] ; , "0xB6B8B5"]
 global PlayerNameDetectionVariation := 6
 global PlayerNameBGCheckInterval := 1
+global PlayerNameDetectionToggle := true
 global PlayerSearchDetectionSections := [100 * ResolutionRatio[1], 75 * ResolutionRatio[2], 747 * ResolutionRatio[1], 1000 * ResolutionRatio[2] ; Left Section
 		, 100 * ResolutionRatio[1], 75 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 300 * ResolutionRatio[2] ; Top Section
 		, 1177 * ResolutionRatio[1], 75 * ResolutionRatio[2], 1684 * ResolutionRatio[1], 1000 * ResolutionRatio[2] ; Right Section
@@ -1755,20 +1375,14 @@ global SilverDetection_BottomRightCorner := [A_ScreenWidth // 15.23, A_ScreenHei
 global SilverDetectionVariation := 110
 global LowSilver := false
 
-/*
-global ScrollsBought := 0
-global BoughtScroll_TopLeftCorner := [0, A_ScreenHeight // 2]
-global BoughtScroll_BottomRightCorner := [A_ScreenWidth, A_ScreenHeight]
-global BoughtScrollDetectionVariation := 40
-*/
-
 global ScreenshotInterval_Miliseconds := ((ScreenshotInterval * 1000) * 60)
 global ScreenshotIntervalWaitOffset := 10 * 1000 ; makes it 10 seconds
 global LastScreenshot := 0
 global LastScrollScreenshot := 0
-global ScreenshotWaitOffset := 10 * 1000 ; 10 seconds
+global ScreenshotWaitOffset := 1 * 1000 ; 10 seconds
+global ScreenshotWaitOffsetTime := 0
 
-global BGCheckInterval := 1 * 1000
+global BGCheckInterval := 1
 return
 
 
