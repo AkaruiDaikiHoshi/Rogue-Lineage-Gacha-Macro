@@ -1,5 +1,5 @@
-Macro Version: v1.29
-Gui Version: v1.25
+Macro Version: v1.30
+Gui Version: v1.26
 
 
 Akarui was here
