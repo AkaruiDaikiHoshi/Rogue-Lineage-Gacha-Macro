@@ -485,7 +485,7 @@ if (DaysGainedInterval > Day_Miliseconds) then
 {
 	DaysGained++
 	DaysGainedInterval := 0
-	WebhookMessage := "Gained " DaysGained " day(s) since macro start"
+	WebhookMessage := "Gained " DaysGained (DaysGained == 1 ? " day" : " days") " since macro started."
 	SendWebhook(WebhookMessage)
 }
 
